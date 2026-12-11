@@ -71,8 +71,17 @@ public final class MainActivity extends Activity {
   LinearLayout column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);int pad=dp(16);
   column.setOnApplyWindowInsetsListener((view,insets)->{view.setPadding(pad+insets.getSystemWindowInsetLeft(),dp(8)+insets.getSystemWindowInsetTop(),pad+insets.getSystemWindowInsetRight(),dp(24)+insets.getSystemWindowInsetBottom());return insets.consumeSystemWindowInsets();});
   ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);scroll.setClipToPadding(false);scroll.addView(column);setContentView(scroll);
-  header(column);scooterCard(column);setupCard(column);navigationCard(column);settingsCard(column);soundCard(column);logCard(column);infoCard(column);
+  header(column);scooterCard(column);setupCard(column);navigationCard(column);telemetryCard(column);settingsCard(column);soundCard(column);logCard(column);infoCard(column);
   ConnectService.log("NinePNJ ouvert · Android "+Build.VERSION.RELEASE);
+  maybeOnboarding();
+ }
+ private void maybeOnboarding(){
+  android.content.SharedPreferences p=getSharedPreferences("g3",MODE_PRIVATE);
+  if(p.getBoolean("onboarded",false)) return;
+  new AlertDialog.Builder(this).setTitle("Bienvenue dans NinePNJ")
+   .setMessage("Cette app connecte ta Ninebot au tableau de bord via Bluetooth et affiche la navigation Google Maps.\n\nÀ autoriser : Bluetooth, notifications (pour lire Google Maps), et désactiver l'optimisation batterie pour la stabilité.\n\nImportant : l'appairage crée une nouvelle clé sur la trottinette (l'app Segway officielle peut demander un nouvel appairage). Tu peux copier la clé d'appairage depuis l'app pour la sauvegarder.\n\nUtilise uniquement sur terrain privé pour les fonctions sonores/bouton selon la loi locale.")
+   .setPositiveButton("Compris",(d,w)->p.edit().putBoolean("onboarded",true).apply())
+   .setCancelable(false).show();
  }
 
  // ── Farben und Systemleisten ─────────────────────────────
@@ -152,12 +161,29 @@ public final class MainActivity extends Activity {
   hint(card,"Connecte-toi avant de partir et attends la première flèche. \"Arrêter\" coupe la navigation écran et l'automatique.",10);
   divider(card);TextView tools=text("Outils",14,MUTED,medium());add(card,tools,0);
   LinearLayout r2=row(card,10);TextView manual=button("Envoi manuel…",SECONDARY,this::manualDialog);cell(r2,manual);
-  TextView test=button("Test écran · 15 s",SECONDARY,()->{ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected)notice("Connecte la trottinette d'abord.");else{s.displayTest();notice("Test écran : flèche gauche, 100 m, 15 secondes.");}});cell(r2,test);
+  TextView test=button("Test écran · 15 s",SECONDARY,()->{ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected)notice("Connecte-toi d'abord.");else{s.displayTest();notice("Test écran : flèche gauche, 100 m, 15 secondes.");}});cell(r2,test);
   needsConnection.add(manual);needsConnection.add(test);
   manualState=text("",13,MUTED,null);add(card,manualState,10);
   manualStop=button("Arrêter l'envoi manuel",DANGER_BUTTON,()->{ConnectService service=ConnectService.instance;if(service!=null)service.stopManual();});add(card,manualStop,8);
  }
 
+
+ // ── Conduite ─────────────────────────────────────────────
+ private TextView speedValue,batteryValue,tempValue,tripValue,rangeValue;
+ private void telemetryCard(LinearLayout column){
+  LinearLayout card=card(column);title(card,"Tableau de bord","Données lues sur la trottinette (si supportées)");
+  LinearLayout grid=row(card,8);
+  speedValue=metric(grid,"Vitesse","--"); batteryValue=metric(grid,"Batterie","--");
+  LinearLayout grid2=row(card,8);
+  tempValue=metric(grid2,"Température","--"); tripValue=metric(grid2,"Trajet","--");
+  LinearLayout grid3=row(card,8); rangeValue=metric(grid3,"Autonomie","--"); TextView spacer=text("",1,TEXT,null);cell(grid3,spacer);
+  hint(card,"Lecture indicative (registre VCU). La disponibilité dépend du modèle/firmware. Pas de modification.",8);
+ }
+ private TextView metric(LinearLayout row,String label,String value){
+  LinearLayout box=vertical();box.setPadding(dp(12),dp(12),dp(12),dp(12));box.setBackground(shape(SURFACE2,14,BORDER));cell(row,box);
+  box.addView(text(label,12,MUTED,medium()));
+  TextView v=text(value,22,TEXT,Typeface.DEFAULT_BOLD);box.addView(v);return v;
+ }
  // ── Einstellungen ────────────────────────────────────────
  private void settingsCard(LinearLayout column){
   LinearLayout card=card(column);title(card,"Réglages trottinette","À l'arrêt uniquement · chaque valeur est relue");
@@ -167,11 +193,24 @@ public final class MainActivity extends Activity {
   for(int i=0;i<2;i++){final boolean on=i==0;ranges[i]=button(on?"Activé":"Désactivé",SECONDARY,()->setting( "Affichage autonomie : "+(on?"activé":"désactivé")+"…",c->{c.range(on);knownRange=on?1:0;settingsNote= "Affichage autonomie "+(on?"activé":"désactivé")+" · relecture confirmée.";}));cell(r2,ranges[i]);needsConnection.add(ranges[i]);}
   settingsInfo=text("",13.5f,MUTED,null);add(card,settingsInfo,14);
   TextView read=button("Lire les valeurs",TONAL,this::readSettings);add(card,read,12);needsConnection.add(read);
+  TextView restore=button("Restauration Segway (sons/bouton)",DANGER_BUTTON,this::restoreSegwayDefaults);add(card,restore,10);needsConnection.add(restore);
+  hint(card,"Restauration : remet les sons d'origine (registre 0x1F) et l'action du bouton sur Parking (0x4A=1). À faire à l'arrêt.",6);
  }
- private void readSettings(){ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){notice("Zuerst Roller verbinden.");return;}settingsNote="Lecture des valeurs…";render();s.command(readJob());}
+ private void restoreSegwayDefaults(){
+  ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){notice("Connecte-toi d'abord.");return;}
+  new AlertDialog.Builder(this).setTitle("Restauration Segway")
+   .setMessage("Remettre les sons d'origine et l'action du bouton sur Parking ? (à l'arrêt)")
+   .setPositiveButton("Restaurer",(d,w)->{settingsNote="Restauration en cours…";render();s.command(c->{
+     try{c.customKey(1);}catch(Exception ignored){} // parking mode as safe default
+     try{int v=c.read(0x1f); c.writeVerified(0x1f, v & ~0x7000);}catch(Exception ignored){}
+     settingsNote="Restauration demandée (sons origine / bouton Parking).";
+   });})
+   .setNegativeButton("Annuler",null).show();
+ }
+ private void readSettings(){ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){notice("Connecte-toi d'abord.");return;}settingsNote="Lecture des valeurs…";render();s.command(readJob());}
  private static ConnectService.Job readJob(){return c->{try{int level=c.read(0x6e);boolean range=(c.read(0x2f)&0x10)!=0;knownLevel=level;knownRange=range?1:0;settingsNote="";ConnectService.log( "Accélération : "+level+ " · Affichage autonomie : "+(range?"activé":"désactivé"));}catch(Exception e){settingsNote= "Lecture échouée : "+ConnectService.message(e);throw e;}};}
  private void setting(String pending,ConnectService.Job job){
-  ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){notice("Zuerst Roller verbinden.");return;}
+  ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){notice("Connecte-toi d'abord.");return;}
   settingsNote=pending;render();s.command(c->{try{job.run(c);}catch(Exception e){settingsNote= "Non appliqué : "+ConnectService.message(e);throw e;}});
  }
 
@@ -205,13 +244,13 @@ public final class MainActivity extends Activity {
   soundStatus=text("",13.5f,TEXT,medium());add(card,soundStatus,10);
   divider(card);add(card,text("Son personnalisé ou d'origine",14,MUTED,medium()),0);
   hint(card,"Ein Bit pro Ereignis in Register 0x1F. Der Upload setzt es automatisch; hier lässt es sich für das oben gewählte Ereignis umschalten.",6);
-  LinearLayout bits=row(card,10);TextView bitsRead=button("Lesen",SECONDARY,()->soundJob(c->{int v=c.read(0x1f);bitsNote=bitsText(v);}));cell(bits,bitsRead);
+  LinearLayout bits=row(card,10);TextView bitsRead=button("Lire",SECONDARY,()->soundJob(c->{int v=c.read(0x1f);bitsNote=bitsText(v);}));cell(bits,bitsRead);
   TextView own=button("Son personnalisé",SECONDARY,()->toggleBits(true)),factory=button("Son d'origine",SECONDARY,()->toggleBits(false));cell(bits,own);cell(bits,factory);soundWrites.add(bitsRead);soundWrites.add(own);soundWrites.add(factory);
   bitsState=text("",13,MUTED,null);add(card,bitsState,8);
   divider(card);add(card,text("Action du bouton custom",14,MUTED,medium()),0);
   keyAction=spinner(labels(),7);add(card,keyAction,8);
-  LinearLayout keys=row(card,10);TextView keyReadButton=button("Lesen",SECONDARY,()->soundJob(c->{int v=c.read(0x4a);keyRead=v;keyNote= "Actuel : "+SoundFile.keyName(v);}));cell(keys,keyReadButton);
-  TextView keyWrite=button("Schreiben",PRIMARY,()->{int action=keyAction.getSelectedItemPosition()+1;soundJob(c->{int old=c.customKey(action);if(old!=action)previousKey=old;keyNote= "Actuel : "+SoundFile.keyName(action)+(old!=action?" · vorher "+SoundFile.keyName(old):"");});});cell(keys,keyWrite);
+  LinearLayout keys=row(card,10);TextView keyReadButton=button("Lire",SECONDARY,()->soundJob(c->{int v=c.read(0x4a);keyRead=v;keyNote= "Actuel : "+SoundFile.keyName(v);}));cell(keys,keyReadButton);
+  TextView keyWrite=button("Écrire",PRIMARY,()->{int action=keyAction.getSelectedItemPosition()+1;soundJob(c->{int old=c.customKey(action);if(old!=action)previousKey=old;keyNote= "Actuel : "+SoundFile.keyName(action)+(old!=action?" · vorher "+SoundFile.keyName(old):"");});});cell(keys,keyWrite);
   TextView keyBack=button("Retour",SECONDARY,()->{int old=previousKey;if(old<1){notice("Aucune action précédente mémorisée.");return;}soundJob(c->{c.customKey(old);previousKey=-1;keyRead=old;keyNote= "Rétabli sur "+SoundFile.keyName(old);});});cell(keys,keyBack);
   soundWrites.add(keyReadButton);soundWrites.add(keyWrite);soundWrites.add(keyBack);
   keyState=text("",13,MUTED,null);add(card,keyState,8);
@@ -231,7 +270,7 @@ public final class MainActivity extends Activity {
   super.onActivityResult(code,result,data);if(code!=PICK_AUDIO||result!=RESULT_OK||data==null||data.getData()==null)return;Uri uri=data.getData();
   soundSource.setText("Lecture du fichier…");
   new Thread(()->{try{AudioDecoder.Pcm pcm=AudioDecoder.decode(this,uri);runOnUiThread(()->{decoded=pcm;toneSelected=false;soundSource.setText(String.format(Locale.FRANCE,"Fichier chargé · %.1f s · %d Hz",pcm.seconds(),pcm.rate));renderSound();});}
-   catch(Exception e){runOnUiThread(()->{decoded=null;soundSource.setText( "Fichier illisible : "+ConnectService.message(e));renderSound();});}}).start();
+   catch(Exception e){runOnUiThread(()->{decoded=null;soundSource.setText(  "Fichier illisible : "+ConnectService.message(e));renderSound();});}}).start();
  }
  /** Selected target: slot and 0x1F mask; slot -1 = invalid input, mask -1 = invalid bit. */
  private int targetSlot(){int i=soundTarget.getSelectedItemPosition();if(i<3)return SoundFile.SLOTS[i];try{int n=Integer.parseInt(slotField.getText().toString().trim());return n>=0&&n<=255?n:-1;}catch(NumberFormatException e){return -1;}}
@@ -260,10 +299,10 @@ public final class MainActivity extends Activity {
  private void toggleBits(boolean custom){int mask=targetMask();if(mask<=0){notice("Aucun bit 0x1F connu pour cette cible.");return;}soundJob(c->{int v=c.soundBits(mask,custom);bitsNote=bitsText(v);});}
  private static String bitsText(int v){StringBuilder b=new StringBuilder(String.format(Locale.ROOT,"Register 0x1F = 0x%04x",v));for(int i=0;i<3;i++)b.append(" · ").append(SoundFile.EVENTS[i]).append((v&SoundFile.MASKS[i])!=0?": son personnalisé":": son d'origine");return b.toString();}
  private void soundJob(ConnectService.Job job){
-  ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){notice("Zuerst Roller verbinden.");return;}if(soundBusy){notice("Une commande son est déjà en cours.");return;}
+  ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){notice("Connecte-toi d'abord.");return;}if(soundBusy){notice("Une commande son est déjà en cours.");return;}
   soundBusy=true;renderSound();s.command(c->{try{job.run(c);}catch(Exception e){if(soundNote.endsWith("en cours…"))soundNote="Échec: "+ConnectService.message(e);throw e;}finally{soundBusy=false;}});
  }
- private void playNumber(int n){lastPlayed=n;scanCurrent.setText(String.valueOf(n));ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){scanRunning=false;notice("Zuerst Roller verbinden.");renderSound();return;}s.command(c->{c.playSound(n);ConnectService.log( "Lecture son : playSound "+n+".");});}
+ private void playNumber(int n){lastPlayed=n;scanCurrent.setText(String.valueOf(n));ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){scanRunning=false;notice("Connecte-toi d'abord.");renderSound();return;}s.command(c->{c.playSound(n);ConnectService.log( "Lecture son : playSound "+n+".");});}
  private void step(int delta){if(scanRunning){scanRunning=false;handler.removeCallbacks(scanStep);}int[] r=scanRange();playNumber(Math.min(r[1],Math.max(r[0],lastPlayed<0?r[0]:lastPlayed+delta)));renderSound();}
  private int[] scanRange(){int a=Math.round(number(scanFrom,255,0)),b=Math.round(number(scanTo,255,255));return a<=b?new int[]{a,b}:new int[]{b,a};}
  private static float number(EditText e,float max,float fallback){try{float v=Float.parseFloat(e.getText().toString().trim().replace(',','.'));return v>=0&&v<=max?v:fallback;}catch(NumberFormatException x){return fallback;}}
@@ -351,9 +390,9 @@ public final class MainActivity extends Activity {
   for(View v:levels)enable(v,connected&&writable());for(View v:ranges)enable(v,connected&&writable());
   for(int i=0;i<3;i++)style(levels[i],knownLevel==i+1?SELECTED:SECONDARY);
   style(ranges[0],knownRange==1?SELECTED:SECONDARY);style(ranges[1],knownRange==0?SELECTED:SECONDARY);
-  String known=(knownLevel>=1&&knownLevel<=3? "Actuel : niveau "+knownLevel:knownLevel!=0? "Valeur niveau inconnue : "+knownLevel:"Stufe noch nicht gelesen")+" · Reichweite "+(knownRange<0?"inconnue":knownRange==1?"activé":"désactivé");
+  String known=(knownLevel>=1&&knownLevel<=3? "Actuel : niveau "+knownLevel:knownLevel!=0? "Valeur niveau inconnue : "+knownLevel:"Stufe noch nicht gelesen")+" · Affichage autonomie "+(knownRange<0?"inconnue":knownRange==1?"activé":"désactivé");
   if(connected&&!writable())known+="\nNur Lesen: Die Register-Zuordnung ist für dieses Modell (z. B. F3) nicht bestätigt, daher sind Änderungen gesperrt.";
-  settingsInfo.setText(!connected?"Mit dem Roller verbinden, um Werte zu lesen und zu ändern.":settingsNote.isEmpty()?known:settingsNote+"\n"+known);
+  settingsInfo.setText(!connected?"Connecte-toi pour lire et modifier les valeurs.":settingsNote.isEmpty()?known:settingsNote+"\n"+known);
   // Protokoll
   String all=ConnectService.logs(),visible=all;
   if(!logExpanded){String[] lines=all.split("\n");int from=Math.max(0,lines.length-14);StringBuilder b=new StringBuilder();for(int i=from;i<lines.length;i++){if(b.length()>0)b.append('\n');b.append(lines[i]);}visible=b.toString();}

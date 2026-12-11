@@ -46,6 +46,17 @@ final class NinebotClient {
  void playSound(int number)throws Exception{requireReady();if(number<0||number>255)throw new IllegalArgumentException("Numéro 0–255.");send(0x16,3,0x77,new byte[]{(byte)number,0});}
  int readVolume()throws Exception{requireReady();return read(0x76);}
  void writeVolume(int volume)throws Exception{stationary();if(volume<0||volume>100)throw new IllegalArgumentException("Volume 0–100.");writeVerified(0x76,volume);log.line("Volume confirmé : "+volume+"%");}
+
+ static final class Telemetry { int speedRaw=-1,battery=-1,temp=-1,tripMm=-1,rangeMm=-1; long ts; }
+ Telemetry telemetry()throws Exception{
+  requireReady(); Telemetry t=new Telemetry(); t.ts=System.currentTimeMillis();
+  try{t.speedRaw=read(0x57);}catch(Exception ignored){}
+  try{t.battery=read(0x55);}catch(Exception ignored){}
+  try{t.temp=read(0x6B);}catch(Exception ignored){}
+  try{t.tripMm=read(0x68);}catch(Exception ignored){} // single mileage, unit depends on model
+  try{t.rangeMm=read(0x5F);}catch(Exception ignored){}
+  return t;
+ }
  /**
   * Upload into `slot`. With `mask` the event's bit in 0x1F is cleared during the transfer and set afterwards,
   * as the Segway app does; after a failure the previous value is restored.
