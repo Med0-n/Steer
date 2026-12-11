@@ -6,11 +6,11 @@ import java.nio.charset.StandardCharsets;
 final class SoundFile {
  static final int RATE=8000,CHUNK=128;static final float MAX_SECONDS=4f;
  /** Event slots reported by the Segway server for the G3; mask = custom-sound bit in VCU register 0x1F. */
- static final String[] EVENTS={"Custom-Taste","Alarmton","Einschaltton"};static final int[] SLOTS={71,72,73},MASKS={0x1000,0x2000,0x4000};
+ static final String[] EVENTS={"Bouton personnalisé","Alarmton","Einschaltton"};static final int[] SLOTS={71,72,73},MASKS={0x1000,0x2000,0x4000};
  /** Custom button actions (VCU 0x4A) from the G3 app configuration; 5 needs a second motor. */
- static final String[] KEY_ACTIONS={"Parkmodus ein/aus","Berganfahrhilfe ein/aus","Gehmodus ein/aus","Rekuperationsstufe wechseln","Ein-/Zweimotorbetrieb (nicht beim MAX G3)","Warnblinker","BOOST","Eigenen Sound abspielen"};
+ static final String[] KEY_ACTIONS={"Mode parking on/off","Aide au démarrage en côte on/off","Mode piéton on/off","Changer le niveau de récupération","Moteur simple/double (pas sur MAX G3)","Feux de détresse","BOOST","Jouer le son personnalisé"};
  static final int KEY_SOUND=8;
- static String keyName(int v){return v>=1&&v<=8?v+" – "+KEY_ACTIONS[v-1]:v+" (unbekannt)";}
+ static String keyName(int v){return v>=1&&v<=8?v+" – "+KEY_ACTIONS[v-1]:v+" (inconnu)";}
  private static ByteBuffer le(int size){return ByteBuffer.allocate(size).order(ByteOrder.LITTLE_ENDIAN);}
 
  /** Canonical 44-byte-header PCM16 mono WAV from samples in [-1, 1]. */
@@ -40,7 +40,7 @@ final class SoundFile {
  /** Cut [start, start+seconds] (max. 4 s), resample linearly to 8 kHz and optionally normalise to 95 %. */
  static float[] prepare(float[] mono,int rate,float start,float seconds,boolean normalize){
   float length=Math.min(Math.min(seconds,MAX_SECONDS),Math.max(0f,mono.length/(float)rate-start));
-  if(length<=0)throw new IllegalArgumentException("Startzeit liegt hinter dem Ende der Datei.");
+  if(length<=0)throw new IllegalArgumentException("Le début est après la fin du fichier.");
   int n=Math.max(1,Math.round(length*RATE));float[] out=new float[n];double step=rate/(double)RATE,from=start*(double)rate;
   for(int i=0;i<n;i++){double pos=from+i*step;int a=(int)pos;float t=(float)(pos-a);float x=a<mono.length?mono[a]:0,y=a+1<mono.length?mono[a+1]:x;out[i]=x+(y-x)*t;}
   if(normalize){float peak=0;for(float s:out)peak=Math.max(peak,Math.abs(s));if(peak>0.001f)for(int i=0;i<n;i++)out[i]=out[i]/peak*0.95f;}

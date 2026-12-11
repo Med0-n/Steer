@@ -21,7 +21,7 @@ final class MapsNotification {
    if(step==null||seconds==null)return preview+" · "+(seconds==null? "Temps restant manquant. ":"")+"Aucun envoi vers l'écran.";
    if(icon<0||confidence<.90f)return preview+" · Flèche non reconnue de façon fiable. Aucun envoi.";
    if(displayRemaining()<step)return preview+" · Distances incohérentes. Aucun envoi.";
-   return preview+" · "+(textDirection?"Richtung aus Maps-Text.":"Modellscore "+Math.round(confidence*100)+" %.");
+   return preview+" · "+(textDirection?"Direction détectée depuis le texte Maps.":"Modellscore "+Math.round(confidence*100)+" %.");
   }
  }
  static Result parse(Map<String,String> fields,int modelIcon,float modelScore){return parse(fields,modelIcon,modelScore,System.currentTimeMillis(),TimeZone.getDefault());}

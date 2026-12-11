@@ -75,8 +75,14 @@ public final class MainActivity extends Activity {
   header(column);
   tabBar(column);
   tabDrive=vertical(); tabSound=vertical(); column.addView(tabDrive); column.addView(tabSound);
-  scooterCard(tabDrive); telemetryCard(tabDrive); navigationCard(tabDrive); handlebarCard(tabDrive); settingsCard(tabDrive); setupCard(tabDrive); infoCard(tabDrive);
-  soundCard(tabSound); logCard(tabSound);
+  scooterCard(tabDrive); telemetryCard(tabDrive); navigationCard(tabDrive); handlebarCard(tabDrive); settingsCard(tabDrive); setupCard(tabDrive);
+  // Avancé (masqué par défaut)
+  LinearLayout advWrap=vertical(); tabDrive.addView(advWrap);
+  TextView advToggle=button("Options avancées",SECONDARY,()->{boolean show=advWrap.getChildCount()>1 && advWrap.getChildAt(1).getVisibility()!=View.VISIBLE; for(int i=1;i<advWrap.getChildCount();i++) advWrap.getChildAt(i).setVisibility(show?View.VISIBLE:View.GONE); ((TextView)advWrap.getChildAt(0)).setText(show?"Masquer les options avancées":"Options avancées");});
+  advWrap.addView(advToggle); ((LinearLayout.LayoutParams)advToggle.getLayoutParams()).topMargin=dp(10);
+  LinearLayout advBody=vertical(); advWrap.addView(advBody); advBody.setVisibility(View.GONE);
+  infoCard(advBody); logCard(advBody);
+  soundCard(tabSound);
   showTab(0);
   ConnectService.log("NinePNJ ouvert · Android "+Build.VERSION.RELEASE);
   maybeOnboarding();
@@ -124,7 +130,7 @@ public final class MainActivity extends Activity {
   TextView langBtn=text("FR/EN",12,MUTED,medium());langBtn.setPadding(dp(10),dp(6),dp(10),dp(6));langBtn.setOnClickListener(v->pickLanguage());row.addView(langBtn);
  }
 
- // ── Roller verbinden ─────────────────────────────────────
+ // ── Connexion trottinette ────────────────────────────────
  private void scooterCard(LinearLayout column){
   LinearLayout card=card(column);title(card,"Trottinette",null);
   statusBox=vertical();statusBox.setPadding(dp(14),dp(12),dp(14),dp(12));add(card,statusBox,12);
@@ -181,7 +187,7 @@ public final class MainActivity extends Activity {
   hint(card,"Connecte-toi avant de partir et attends la première flèche. \"Arrêter\" coupe la navigation écran et l'automatique.",10);
   divider(card);TextView tools=text("Outils",14,MUTED,medium());add(card,tools,0);
   LinearLayout r2=row(card,10);TextView manual=button("Envoi manuel…",SECONDARY,this::manualDialog);cell(r2,manual);
-  TextView test=button("Test écran · 15 s",SECONDARY,()->{ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected)notice("Connecte-toi d'abord.");else{s.displayTest();notice("Test écran : flèche gauche, 100 m, 15 secondes.");}});cell(r2,test);
+  TextView test=button("Test écran · 15 s",SECONDARY,()->{ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected)notice("Connecte-toi d'abord.");else{s.displayTest();notice("Test écran : flèche gauche, 100 m, 15 s.");}});cell(r2,test);
   needsConnection.add(manual);needsConnection.add(test);
   manualState=text("",13,MUTED,null);add(card,manualState,10);
   manualStop=button("Arrêter l'envoi manuel",DANGER_BUTTON,()->{ConnectService service=ConnectService.instance;if(service!=null)service.stopManual();});add(card,manualStop,8);
@@ -219,7 +225,7 @@ public final class MainActivity extends Activity {
   box.addView(text(label,11,MUTED,medium()));
   TextView v=text(value,20,TEXT,Typeface.DEFAULT_BOLD);box.addView(v);return v;
  }
- // ── Einstellungen ────────────────────────────────────────
+ // ── Réglages ────────────────────────────────────────────
  private void settingsCard(LinearLayout column){
   LinearLayout card=card(column);title(card,"Réglages trottinette","À l'arrêt uniquement · chaque valeur est relue");
   add(card,text("Accélération en mode Sport",14,TEXT,medium()),14);LinearLayout r=row(card,8);
@@ -289,9 +295,9 @@ public final class MainActivity extends Activity {
   TextView keyBack=button("Retour",SECONDARY,()->{int old=previousKey;if(old<1){notice("Aucune action précédente mémorisée.");return;}soundJob(c->{c.customKey(old);previousKey=-1;keyRead=old;keyNote= "Rétabli sur "+SoundFile.keyName(old);});});cell(keys,keyBack);
   soundWrites.add(keyReadButton);soundWrites.add(keyWrite);soundWrites.add(keyBack);
   keyState=text("",13,MUTED,null);add(card,keyState,8);
-  divider(card);add(card,text("Alle Sounds abspielen",14,MUTED,medium()),0);
+  divider(card);add(card,text("Lire tous les sons",14,MUTED,medium()),0);
   hint(card,"Joue les numéros un par un (registre 0x77). Aucun envoi.",6);
-  LinearLayout range=row(card,4);scanFrom=field(range,"Von","0");scanTo=field(range,"Bis","255");scanPause=field(range,"Pause (s)","3");
+  LinearLayout range=row(card,4);scanFrom=field(range,"De","0");scanTo=field(range,"À","255");scanPause=field(range,"Pause (s)","3");
   scanCurrent=text("—",34,ACCENT_STRONG,Typeface.DEFAULT_BOLD);scanCurrent.setGravity(Gravity.CENTER);scanCurrent.setPadding(0,dp(8),0,dp(8));scanCurrent.setBackground(shape(SURFACE2,14,BORDER));add(card,scanCurrent,10);
   LinearLayout scan=row(card,10);TextView prev=button("◀",SECONDARY,()->step(-1));cell(scan,prev);
   scanButton=button("Démarrer",PRIMARY,()->{if(scanRunning){scanRunning=false;handler.removeCallbacks(scanStep);}else{scanRunning=true;scanValue=scanRange()[0];handler.post(scanStep);}renderSound();});cell(scan,scanButton);
@@ -366,7 +372,7 @@ public final class MainActivity extends Activity {
   TextView copy=button("Copier",TONAL,()->{clip("NinePNJ Log",ConnectService.logs());notice("Journal copié.");});copy.setMinHeight(dp(36));copy.setPadding(dp(14),dp(4),dp(14),dp(4));copy.setTextSize(TypedValue.COMPLEX_UNIT_SP,13.5f);head.addView(copy);
   logView=text("",11.5f,LOG_TEXT,Typeface.MONOSPACE);logView.setTextIsSelectable(true);logView.setPadding(dp(12),dp(10),dp(12),dp(10));logView.setBackground(shape(LOG_BG,14,0));logView.setLineSpacing(0,1.2f);add(card,logView,12);
   LinearLayout r=row(card,10);logToggle=button("Tout afficher",SECONDARY,()->{logExpanded=!logExpanded;shownLog="";render();});cell(r,logToggle);
-  cell(r,button("Diagnostic Maps",SECONDARY,()->{clip("NinePNJ Maps-Diagnose",MapsState.diagnostic);notice("Diagnostic Maps copié. Contient le texte Maps actuel et les noms de rue.");}));
+  cell(r,button("Diagnostic Maps",SECONDARY,()->{clip("Diagnostic Maps NinePNJ",MapsState.diagnostic);notice("Diagnostic Maps copié. Contient le texte Maps actuel et les noms de rue.");}));
   hint(card,"Si les flèches manquent, le diagnostic Maps montre ce qu'Android fournit. Il contient le texte de navigation Maps (y compris noms de rue) ; les autres apps et clés Bluetooth ne sont pas capturées.",10);
  }
 
@@ -400,7 +406,7 @@ public final class MainActivity extends Activity {
   statusTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP,state==PAIRING?18:15.5f);
   // Connexionsknöpfe
   boolean online=service!=null;primaryMode=online?0:hasLast()?1:2;
-  primary.setText(online?(connected?"Connexion trennen":"Annuler"):hasLast()?"Mit letztem Roller verbinden":"Chercher la trottinette");style(primary,online?DANGER_BUTTON:PRIMARY);
+  primary.setText(online?(connected?"Connexion trennen":"Annuler"):hasLast()?"Reconnecter le dernier appareil":"Chercher la trottinette");style(primary,online?DANGER_BUTTON:PRIMARY);
   secondaryRow.setVisibility(!online&&hasLast()?View.VISIBLE:View.GONE);
   enable(search,!scanning);
   scanRow.setVisibility(scanning?View.VISIBLE:View.GONE);devices.setVisibility(online?View.GONE:View.VISIBLE);
@@ -409,7 +415,7 @@ public final class MainActivity extends Activity {
   // Einrichtung
   boolean bt=allowed(),listener=MapsState.listenerReady,battery=batteryUnrestricted();
   stepState(bluetoothStep,bt);stepState(listenerStep,listener);stepState(batteryStep,battery);
-  int done=(bt?1:0)+(listener?1:0)+(battery?1:0);setupSummary.setText(bt&&listener?"Prêt ✓":done+" von 3");setupSummary.setTextColor(bt&&listener?SUCCESS:MUTED);
+  int done=(bt?1:0)+(listener?1:0)+(battery?1:0);setupSummary.setText(bt&&listener?"Prêt ✓":done+" sur 3");setupSummary.setTextColor(bt&&listener?SUCCESS:MUTED);
   // Navigation
   if(automatic.isChecked()!=ConnectService.armed)automatic.setChecked(ConnectService.armed);
   MapsState.Sample sample=MapsState.current;boolean live=state==NAVIGATING||sample!=null&&connected&&ConnectService.armed;
@@ -420,15 +426,15 @@ public final class MainActivity extends Activity {
   maneuver.setBackground(shape(live||ConnectService.manualActive?ACCENT:SURFACE2,18,live||ConnectService.manualActive?0:BORDER));
   int fg=live||ConnectService.manualActive?ON_ACCENT:TEXT;navMain.setTextColor(fg);navRoad.setTextColor(fg);navMeta.setTextColor(live||ConnectService.manualActive?ON_ACCENT:MUTED);navMeta.setAlpha(live?.85f:1f);
   manualState.setText(ConnectService.manualStatus);manualStop.setVisibility(ConnectService.manualActive?View.VISIBLE:View.GONE);
-  // Einstellungen
+  // Réglages
   for(View v:needsConnection)enable(v,connected);renderSound();
   for(View v:levels)enable(v,connected&&writable());for(View v:ranges)enable(v,connected&&writable());
   for(int i=0;i<3;i++)style(levels[i],knownLevel==i+1?SELECTED:SECONDARY);
   style(ranges[0],knownRange==1?SELECTED:SECONDARY);style(ranges[1],knownRange==0?SELECTED:SECONDARY);
-  String known=(knownLevel>=1&&knownLevel<=3? "Actuel : niveau "+knownLevel:knownLevel!=0? "Valeur niveau inconnue : "+knownLevel:"Stufe noch nicht gelesen")+" · Affichage autonomie "+(knownRange<0?"inconnue":knownRange==1?"activé":"désactivé");
-  if(connected&&!writable())known+="\nNur Lesen: Die Register-Zuordnung ist für dieses Modell (z. B. F3) nicht bestätigt, daher sind Änderungen gesperrt.";
+  String known=(knownLevel>=1&&knownLevel<=3? "Actuel : niveau "+knownLevel:knownLevel!=0? "Valeur niveau inconnue : "+knownLevel:"Niveau pas encore lu")+" · Affichage autonomie "+(knownRange<0?"inconnue":knownRange==1?"activé":"désactivé");
+  if(connected&&!writable())known+="\nLecture seule : mappage registres non confirmé pour ce modèle (ex. F3), modifications désactivées.";
   settingsInfo.setText(!connected?"Connecte-toi pour lire et modifier les valeurs.":settingsNote.isEmpty()?known:settingsNote+"\n"+known);
-  // Protokoll
+  // Journal
   String all=ConnectService.logs(),visible=all;
   if(!logExpanded){String[] lines=all.split("\n");int from=Math.max(0,lines.length-14);StringBuilder b=new StringBuilder();for(int i=from;i<lines.length;i++){if(b.length()>0)b.append('\n');b.append(lines[i]);}visible=b.toString();}
   if(!visible.equals(shownLog)){shownLog=visible;logView.setText(visible.isEmpty()?"Aucune entrée.":visible);}
@@ -444,17 +450,17 @@ public final class MainActivity extends Activity {
   android.content.SharedPreferences preferences=getSharedPreferences("g3",MODE_PRIVATE);
   fieldLabel(form,"Direction");Spinner direction=new Spinner(this);String[] names={"Tout droit","Gauche","Droite","Légèrement à gauche","Légèrement à droite","Fortement à gauche","Fortement à droite","Demi-tour","Rond-point à droite","Rond-point à gauche","Arrivée"};int[] icons={9,2,3,4,5,6,7,8,11,12,15};ArrayAdapter<String> options=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,names);options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);direction.setAdapter(options);direction.setSelection(Math.min(names.length-1,Math.max(0,preferences.getInt("manualDirection",1))));form.addView(direction);
   EditText road=manualField(form,"Rue",preferences.getString("manualRoad","RUE TEST"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-  EditText step=manualField(form,"Entfernung bis zum Abbiegen (m)",preferences.getString("manualStep","100"),InputType.TYPE_CLASS_NUMBER);
-  EditText minutes=manualField(form,"Restfahrzeit (Minuten)",preferences.getString("manualMinutes","5"),InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
-  EditText remaining=manualField(form,"Reststrecke (km)",preferences.getString("manualRemaining","1337"),InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
-  EditText duration=manualField(form,"Sendedauer (Sekunden, 0 = bis Stopp)",preferences.getString("manualDuration","0"),InputType.TYPE_CLASS_NUMBER);
+  EditText step=manualField(form,"Distance avant le virage (m)",preferences.getString("manualStep","100"),InputType.TYPE_CLASS_NUMBER);
+  EditText minutes=manualField(form,"Temps restant (minutes)",preferences.getString("manualMinutes","5"),InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
+  EditText remaining=manualField(form,"Distance restante (km)",preferences.getString("manualRemaining","1337"),InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
+  EditText duration=manualField(form,"Durée d'envoi (secondes, 0 = jusqu'à arrêt)",preferences.getString("manualDuration","0"),InputType.TYPE_CLASS_NUMBER);
   CheckBox countdown=new CheckBox(this);countdown.setText("Compter le temps restant");countdown.setButtonTintList(ColorStateList.valueOf(ACCENT));countdown.setChecked(preferences.getBoolean("manualCountdown",false));add(form,countdown,10);
   hint(form,"Utilisable sans Google Maps ni accès notifications. Le mode continu renvoie environ chaque seconde. Ces valeurs remplacent temporairement la navigation Maps. Après arrêt, tu peux réactiver l'automatique Maps.",8);
   TextView error=text("",13.5f,DANGER,medium());add(form,error,6);
-  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Manuelle Display-Navigation").setView(scroll).setPositiveButton("en continu",null).setNeutralButton("Einmal",null).setNegativeButton("Annuler",null).create();
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Navigation manuelle sur l'écran").setView(scroll).setPositiveButton("En continu",null).setNeutralButton("Une fois",null).setNegativeButton("Annuler",null).create();
   dialog.setOnShowListener(shown->{for(int which:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEUTRAL,AlertDialog.BUTTON_NEGATIVE})dialog.getButton(which).setTextColor(ACCENT);
    for(int which:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEUTRAL}){final boolean repeat=which==AlertDialog.BUTTON_POSITIVE;dialog.getButton(which).setOnClickListener(v->{try{
-    ConnectService service=ConnectService.instance;if(service==null||!ConnectService.connected)throw new IllegalArgumentException("Zuerst mit dem Roller verbinden.");
+    ConnectService service=ConnectService.instance;if(service==null||!ConnectService.connected)throw new IllegalArgumentException("Connecte-toi d'abord à la trottinette.");
     ManualSender.Config config=ManualSender.Config.parse(icons[direction.getSelectedItemPosition()],road.getText().toString(),step.getText().toString(),remaining.getText().toString(),minutes.getText().toString(),duration.getText().toString(),repeat,countdown.isChecked());
     preferences.edit().putInt("manualDirection",direction.getSelectedItemPosition()).putString("manualRoad",road.getText().toString()).putString("manualStep",step.getText().toString()).putString("manualMinutes",minutes.getText().toString()).putString("manualRemaining",remaining.getText().toString()).putString("manualDuration",duration.getText().toString()).putBoolean("manualCountdown",countdown.isChecked()).apply();
     service.startManual(config);automatic.setChecked(false);dialog.dismiss();
@@ -463,13 +469,13 @@ public final class MainActivity extends Activity {
  private void fieldLabel(LinearLayout parent,String label){add(parent,text(label,13,MUTED,medium()),12);}
  private EditText manualField(LinearLayout parent,String label,String value,int type){fieldLabel(parent,label);EditText edit=new EditText(this);edit.setInputType(type);edit.setSingleLine(true);edit.setFilters(new InputFilter[]{new InputFilter.LengthFilter(200)});edit.setText(value);edit.setContentDescription(label);edit.setBackgroundTintList(ColorStateList.valueOf(ACCENT));parent.addView(edit);return edit;}
 
- // ── Pairing-Schlüssel ────────────────────────────────────
+ // ── Clé d'appairage ─────────────────────────────────────
  /** The key this app created at the Power-button pairing; never read from the scooter. Same format as the web app. */
  private String storedKey(){SharedPreferences p=getSharedPreferences("g3",MODE_PRIVATE);String a=p.getString("device",null),k=a==null?null:p.getString("pair:"+a,null);if(k==null)return null;try{return NinebotCrypto.hex(android.util.Base64.decode(k,android.util.Base64.NO_WRAP));}catch(Exception e){return null;}}
  private void showPairingKey(){
   String key=storedKey();if(key==null){notice("Aucune clé enregistrée pour la dernière trottinette.");return;}
   LinearLayout box=vertical();int pad=dp(20);box.setPadding(pad,dp(8),pad,0);
-  box.addView(text("Roller: "+getSharedPreferences("g3",MODE_PRIVATE).getString("name","?"),13.5f,MUTED,null));
+  box.addView(text("Trottinette : "+getSharedPreferences("g3",MODE_PRIVATE).getString("name","?"),13.5f,MUTED,null));
   TextView value=text(key,17,TEXT,Typeface.MONOSPACE);value.setTextIsSelectable(true);value.setPadding(dp(12),dp(10),dp(12),dp(10));value.setBackground(shape(SURFACE2,12,BORDER));add(box,value,10);
   TextView warn=text("Toute personne avec cette clé peut se connecter à ta trottinette et modifier ses réglages. Ne la partage pas. Tu peux l'utiliser dans la web-app g3-connect (réglages de connexion).",12.5f,WARN,null);add(box,warn,10);
   AlertDialog d=new AlertDialog.Builder(this).setTitle("Clé d'appairage").setView(box).setPositiveButton("Copier",(x,y)->{
@@ -486,7 +492,7 @@ public final class MainActivity extends Activity {
  private void permissions(){List<String> names=new ArrayList<>();if(Build.VERSION.SDK_INT>=31){names.add(Manifest.permission.BLUETOOTH_SCAN);names.add(Manifest.permission.BLUETOOTH_CONNECT);}else names.add(Manifest.permission.ACCESS_FINE_LOCATION);if(Build.VERSION.SDK_INT>=33)names.add(Manifest.permission.POST_NOTIFICATIONS);requestPermissions(names.toArray(new String[0]),1);}
  @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){render();}
  private boolean allowed(){return Build.VERSION.SDK_INT>=31?checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN)==PackageManager.PERMISSION_GRANTED&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED:checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;}
- private void search(){if(!allowed()){permissions();notice("Berechtigung erlauben und Suche erneut starten.");return;}stopScan();try{BluetoothAdapter a=((BluetoothManager)getSystemService(BLUETOOTH_SERVICE)).getAdapter();if(a==null||!a.isEnabled()){notice("Active le Bluetooth.");return;}scanner=a.getBluetoothLeScanner();devices.removeAllViews();seen.clear();scanning=true;searched=true;render();
+ private void search(){if(!allowed()){permissions();notice("Autorise la permission puis relance la recherche.");return;}stopScan();try{BluetoothAdapter a=((BluetoothManager)getSystemService(BLUETOOTH_SERVICE)).getAdapter();if(a==null||!a.isEnabled()){notice("Active le Bluetooth.");return;}scanner=a.getBluetoothLeScanner();devices.removeAllViews();seen.clear();scanning=true;searched=true;render();
    // No filter: some G3 advertisements omit service UUIDs. Only recognizable Ninebot devices enter the list.
    scanner.startScan(null,new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),scan);handler.postDelayed(()->{stopScan();render();if(seen.isEmpty())notice(showAll?"Aucun appareil avec nom trouvé. Allume la trottinette ; sur Android 8–11 active aussi la localisation.":"Aucune trottinette trouvée. Allume la trottinette ; sur Android 8–11 active aussi la localisation. Sinon « Afficher tous les appareils ».");},10000);
   }catch(Exception e){scanning=false;notice(ConnectService.message(e));}}
@@ -509,7 +515,7 @@ public final class MainActivity extends Activity {
  @Override public void onPause(){stopScan();handler.removeCallbacks(refresh);if(scanRunning){scanRunning=false;handler.removeCallbacks(scanStep);}super.onPause();}
  @Override public void onDestroy(){if(preview!=null)preview.release();super.onDestroy();}
 
- // ── Bausteine ────────────────────────────────────────────
+ // ── Composants ──────────────────────────────────────────
  private int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
  private static Typeface medium(){return Typeface.create("sans-serif-medium",Typeface.NORMAL);}
  private GradientDrawable shape(int fill,int radius,int stroke){GradientDrawable g=new GradientDrawable();g.setColor(fill);g.setCornerRadius(dp(radius));if(stroke!=0)g.setStroke(dp(1),stroke);return g;}

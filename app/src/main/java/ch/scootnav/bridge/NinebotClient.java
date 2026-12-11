@@ -35,7 +35,7 @@ final class NinebotClient {
  // ── Eigene Sounds (dist/sound-upload-analysis-en.md) ──
  interface Progress{void at(int done,int total);}
  interface Cancel{boolean requested();}
- private static String soundStatus(int s){String[] names={"OK","Fehler","Indexfehler","Speichern fehlgeschlagen"};return s+" ("+(s<names.length?names[s]:"unbekannt")+")";}
+ private static String soundStatus(int s){String[] names={"OK","Erreur","Erreur d'index","Échec de sauvegarde"};return s+" ("+(s<names.length?names[s]:"inconnu")+")";}
  /** Plain register write (command 0x03) confirmed by read-back. */
  void writeVerified(int index,int value)throws Exception{requireReady();send(0x16,3,index,new byte[]{(byte)value,(byte)(value>>>8)});readback(index,value);}
  /** Switch one event between custom sound and built-in tone (bit in 0x1F); other bits stay. Returns the new value. */
@@ -74,7 +74,7 @@ final class NinebotClient {
   log.line(String.format(Locale.ROOT,"Envoi son : slot %d, %d octets, %d paquets, checksum 0x%08x.",slot,payload.length,count,sum));
   send(0x16,0x76,slot,SoundFile.beginData(payload.length));byte[] begin=await(0x16,0x76,-1,3000);
   // In replies to the file commands the index field is the status.
-  if((begin[6]&255)!=0)throw new IllegalStateException("Roller lehnt den Upload ab: Status "+soundStatus(begin[6]&255)+".");
+  if((begin[6]&255)!=0)throw new IllegalStateException("La trottinette refuse l'envoi : statut "+soundStatus(begin[6]&255)+".");
   SoundFile.Flow flow=SoundFile.parseBegin(Arrays.copyOfRange(begin,7,begin.length));if(flow.group<=0)throw new IllegalStateException("Taille de groupe invalide dans la réponse de démarrage.");
   int next=flow.protocol==1&&flow.last>=0?flow.last+1:0;
   log.line(String.format(Locale.ROOT,"Envoi son : %d paquets par groupe, pause %d ms%s.",flow.group,flow.wait,next>0?", reprise au paquet "+next:""));
@@ -87,7 +87,7 @@ final class NinebotClient {
     else{
      byte[] ack;
      for(int attempt=0;;attempt++){send(0x16,0x77,within&255,chunk);try{ack=await(0x16,0x77,-1,10000);break;}catch(TimeoutException e){if(attempt>=5)throw new TimeoutException( "Aucune confirmation de groupe pour le paquet "+(next+1)+".");log.line( "Envoi son : pas de confirmation de groupe, nouvel essai "+(attempt+1)+"/5.");Thread.sleep(100);}}
-     if((ack[6]&255)!=0)throw new IllegalStateException(String.format(Locale.ROOT,"Upload bei Paket %d/%d abgebrochen: Status %s.",next+1,count,soundStatus(ack[6]&255)));
+     if((ack[6]&255)!=0)throw new IllegalStateException(String.format(Locale.ROOT,"Envoi interrompu au paquet %d/%d : statut %s.",next+1,count,soundStatus(ack[6]&255)));
     }
     next++;progress.at(next,count);
    }

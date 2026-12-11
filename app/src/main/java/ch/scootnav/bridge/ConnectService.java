@@ -12,7 +12,7 @@ import java.util.*;
 public final class ConnectService extends Service {
  static volatile ConnectService instance;static volatile String status="Non connecté.";static volatile boolean connected,armed=true,manualActive,autoReconnect=true;static volatile String manualStatus="Envoi manuel inactif.",deviceName=""; static volatile String lastAddress="",lastName=""; static volatile NinebotClient.Telemetry telemetry=null; private long nextTelemetryAt=0;
  private static final StringBuilder LOG=new StringBuilder();
- static synchronized void log(String value){String clean=value.replaceAll("(?i)[0-9a-f]{32,}","[entfernt]");LOG.append(new SimpleDateFormat("HH:mm:ss.SSS",Locale.ROOT).format(new Date())).append(" ").append(clean).append('\n');if(LOG.length()>28000)LOG.delete(0,LOG.indexOf("\n",LOG.length()-24000)+1);}
+ static synchronized void log(String value){String clean=value.replaceAll("(?i)[0-9a-f]{32,}","[supprimé]");LOG.append(new SimpleDateFormat("HH:mm:ss.SSS",Locale.ROOT).format(new Date())).append(" ").append(clean).append('\n');if(LOG.length()>28000)LOG.delete(0,LOG.indexOf("\n",LOG.length()-24000)+1);}
  static synchronized String logs(){return LOG.toString();}
  static void arm(boolean value){if(armed==value)return;armed=value;log("Automatique Maps "+(value?"activé":"désactivé"));ConnectService current=instance;if(value&&current!=null)current.useMaps();}
  private final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor();private final Handler main=new Handler(Looper.getMainLooper());
