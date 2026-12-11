@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import android.bluetooth.*;
 import android.content.Context;
 import android.os.Build;
@@ -26,12 +26,12 @@ final class BleWire implements NinebotClient.Wire {
   waitFor(connected,12000);if(!gatt.requestMtu(185))throw new IOException("Demande MTU refusée.");waitFor(mtuDone,6000);if(mtu<34)throw new IOException("MTU Bluetooth trop petit pour les données de navigation : "+mtu);
   if(!gatt.discoverServices())throw new IOException("Recherche de service non démarrée.");waitFor(discovered,8000);BluetoothGattService service=gatt.getService(SERVICE);if(service==null)throw new IOException(gatt.getService(NINEBOT)!=null?"Cette trottinette utilise le service BLE Ninebot plus récent. Cette app supporte uniquement Nordic UART (comme le G3).":"Nordic UART absent. Ce service BLE n'est pas supporté.");
   tx=service.getCharacteristic(TX);BluetoothGattCharacteristic rx=service.getCharacteristic(RX);if(tx==null||rx==null)throw new IOException("UART-Characteristics fehlen.");
-  if(!gatt.setCharacteristicNotification(rx,true))throw new IOException("Notifications abgelehnt.");BluetoothGattDescriptor descriptor=rx.getDescriptor(CCCD);if(descriptor==null)throw new IOException("Notification-Descriptor fehlt.");
+  if(!gatt.setCharacteristicNotification(rx,true))throw new IOException("Notifications refusées.");BluetoothGattDescriptor descriptor=rx.getDescriptor(CCCD);if(descriptor==null)throw new IOException("Descripteur de notification manquant.");
   boolean queued;if(Build.VERSION.SDK_INT>=33)queued=gatt.writeDescriptor(descriptor,BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE)==BluetoothStatusCodes.SUCCESS;else{descriptor.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);queued=gatt.writeDescriptor(descriptor);}if(!queued)throw new IOException("Abonnement aux notifications non démarré.");waitFor(subscribed,5000);
  }
  private void waitFor(CountDownLatch latch,long ms)throws Exception{if(!latch.await(ms,TimeUnit.MILLISECONDS))throw new IOException("Délai Bluetooth dépassé.");check();}
  private void check()throws IOException{if(closed||failure!=null)throw new IOException(failure==null?"Bluetooth-Connexion geschlossen.":failure);}
- @Override public void write(byte[] raw)throws Exception{check();if(raw.length>mtu-3)throw new IOException("Paket ("+raw.length+" B) überschreitet die GATT-MTU ("+mtu+"). Sound-Uploads brauchen MTU 144.");written=new CountDownLatch(1);writeStatus=-1;int type=(tx.getProperties()&BluetoothGattCharacteristic.PROPERTY_WRITE)!=0?BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT:BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE;
+ @Override public void write(byte[] raw)throws Exception{check();if(raw.length>mtu-3)throw new IOException("Paquet ("+raw.length+" o) dépasse le MTU GATT ("+mtu+"). Les envois son nécessitent MTU 144.");written=new CountDownLatch(1);writeStatus=-1;int type=(tx.getProperties()&BluetoothGattCharacteristic.PROPERTY_WRITE)!=0?BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT:BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE;
   boolean queued;if(Build.VERSION.SDK_INT>=33)queued=gatt.writeCharacteristic(tx,raw,type)==BluetoothStatusCodes.SUCCESS;else{tx.setWriteType(type);tx.setValue(raw);queued=gatt.writeCharacteristic(tx);}if(!queued)throw new IOException("GATT-Schreiben abgelehnt.");waitFor(written,5000);if(writeStatus!=BluetoothGatt.GATT_SUCCESS)throw new IOException("GATT-Schreibfehler "+writeStatus);written=null;
  }
  @Override public byte[] take(long timeout)throws Exception{check();byte[] b=timeout==0?incoming.poll():incoming.poll(timeout,TimeUnit.MILLISECONDS);check();return b;}

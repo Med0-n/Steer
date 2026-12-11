@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import android.app.*;
 import android.bluetooth.*;
 import android.content.*;

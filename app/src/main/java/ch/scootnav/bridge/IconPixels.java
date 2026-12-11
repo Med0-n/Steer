@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 /** Convert transparent black/white glyphs or opaque light/dark icons to the model's white-on-black input. */
 final class IconPixels {
  static final class Prepared {final int[] gray;final int foreground;final String mode;Prepared(int[] gray,int foreground,String mode){this.gray=gray;this.foreground=foreground;this.mode=mode;}}

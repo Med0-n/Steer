@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;

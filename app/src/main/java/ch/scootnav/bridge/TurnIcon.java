@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import android.content.Context;
 import android.graphics.*;
 import android.view.View;

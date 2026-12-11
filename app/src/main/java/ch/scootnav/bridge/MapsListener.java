@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import android.app.Notification;
 import android.service.notification.*;
 import android.os.*;

@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import java.util.*;
 import java.util.concurrent.TimeoutException;
 import java.security.SecureRandom;
@@ -67,17 +67,17 @@ final class NinebotClient {
   if(cleared)writeVerified(0x1f,before&~mask);
   try{transfer(slot,payload,progress,cancel);}
   catch(Exception e){if(cleared)try{writeVerified(0x1f,before);}catch(Exception restore){log.line("Registre 0x1F non restauré : "+restore.getMessage());}throw e;}
-  if(mask!=0){writeVerified(0x1f,before|mask);log.line(String.format(Locale.ROOT,"Register 0x1F = 0x%04x · eigener Sound für Slot %d aktiv.",before|mask,slot));}
+  if(mask!=0){writeVerified(0x1f,before|mask);log.line(String.format(Locale.ROOT,"Registre 0x1F = 0x%04x · son personnalisé actif pour le slot %d.",before|mask,slot));}
  }
  private void transfer(int slot,byte[] payload,Progress progress,Cancel cancel)throws Exception{
   int sum=SoundFile.checksum(payload),count=SoundFile.chunks(payload.length);
-  log.line(String.format(Locale.ROOT,"Sound-Upload: Slot %d, %d Bytes, %d Pakete, Prüfsumme 0x%08x.",slot,payload.length,count,sum));
+  log.line(String.format(Locale.ROOT,"Envoi son : slot %d, %d octets, %d paquets, checksum 0x%08x.",slot,payload.length,count,sum));
   send(0x16,0x76,slot,SoundFile.beginData(payload.length));byte[] begin=await(0x16,0x76,-1,3000);
   // In replies to the file commands the index field is the status.
   if((begin[6]&255)!=0)throw new IllegalStateException("Roller lehnt den Upload ab: Status "+soundStatus(begin[6]&255)+".");
-  SoundFile.Flow flow=SoundFile.parseBegin(Arrays.copyOfRange(begin,7,begin.length));if(flow.group<=0)throw new IllegalStateException("Ungültige Gruppengröße in der Startantwort.");
+  SoundFile.Flow flow=SoundFile.parseBegin(Arrays.copyOfRange(begin,7,begin.length));if(flow.group<=0)throw new IllegalStateException("Taille de groupe invalide dans la réponse de démarrage.");
   int next=flow.protocol==1&&flow.last>=0?flow.last+1:0;
-  log.line(String.format(Locale.ROOT,"Sound-Upload: %d Pakete je Gruppe, Pause %d ms%s.",flow.group,flow.wait,next>0?", fortsetzen ab Paket "+next:""));
+  log.line(String.format(Locale.ROOT,"Envoi son : %d paquets par groupe, pause %d ms%s.",flow.group,flow.wait,next>0?", reprise au paquet "+next:""));
   quiet=true;
   try{
    while(next<count){
@@ -86,15 +86,15 @@ final class NinebotClient {
     if(within!=flow.group-1&&next!=count-1){send(0x16,0x77,within&255,chunk);if(flow.wait>0)Thread.sleep(flow.wait);}
     else{
      byte[] ack;
-     for(int attempt=0;;attempt++){send(0x16,0x77,within&255,chunk);try{ack=await(0x16,0x77,-1,10000);break;}catch(TimeoutException e){if(attempt>=5)throw new TimeoutException("Keine Gruppenbestätigung für Paket "+(next+1)+".");log.line("Sound-Upload: keine Gruppenbestätigung, Wiederholung "+(attempt+1)+"/5.");Thread.sleep(100);}}
+     for(int attempt=0;;attempt++){send(0x16,0x77,within&255,chunk);try{ack=await(0x16,0x77,-1,10000);break;}catch(TimeoutException e){if(attempt>=5)throw new TimeoutException( "Aucune confirmation de groupe pour le paquet "+(next+1)+".");log.line( "Envoi son : pas de confirmation de groupe, nouvel essai "+(attempt+1)+"/5.");Thread.sleep(100);}}
      if((ack[6]&255)!=0)throw new IllegalStateException(String.format(Locale.ROOT,"Upload bei Paket %d/%d abgebrochen: Status %s.",next+1,count,soundStatus(ack[6]&255)));
     }
     next++;progress.at(next,count);
    }
   }finally{quiet=false;}
   send(0x16,0x78,0,SoundFile.le32(sum));byte[] done=await(0x16,0x78,-1,10000);
-  if((done[6]&255)!=0)throw new IllegalStateException("Prüfsumme nicht akzeptiert: Status "+soundStatus(done[6]&255)+".");
-  log.line("Sound-Upload: Abschluss vom Roller bestätigt.");
+  if((done[6]&255)!=0)throw new IllegalStateException( "Checksum refusé : statut "+soundStatus(done[6]&255)+".");
+  log.line("Envoi son : fin confirmée par la trottinette.");
  }
  void close(){ready=false;wire.close();}
 }

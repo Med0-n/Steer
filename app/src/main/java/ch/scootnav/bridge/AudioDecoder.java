@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import android.content.Context;
 import android.media.*;
 import android.net.Uri;
@@ -29,7 +29,7 @@ final class AudioDecoder {
     codec.releaseOutputBuffer(o,false);
     if((info.flags&MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0||size>=rate*MAX_SECONDS)break;
    }
-   if(size==0)throw new IllegalArgumentException("Datei enthält keine hörbaren Daten.");
+   if(size==0)throw new IllegalArgumentException("Le fichier ne contient aucune donnée audio audible.");
    return new Pcm(java.util.Arrays.copyOf(out,size),rate);
   }finally{if(codec!=null)try{codec.stop();}catch(Exception ignored){}if(codec!=null)codec.release();extractor.release();}
  }

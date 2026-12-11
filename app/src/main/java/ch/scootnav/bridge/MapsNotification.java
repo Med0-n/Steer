@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import java.util.*;
 import java.util.regex.*;
 /** Pure parser for whitelisted Google Maps text fields. Uses explicit durations first; arrival-clock subtraction is an approximate fallback. */
@@ -16,11 +16,11 @@ final class MapsNotification {
   int displayRemaining(){return distancePlaceholder()?PLACEHOLDER_METERS:remaining;}
   MapsState.Sample sample(long now){if(step==null||seconds==null)return null;MapsState.Sample s=new MapsState.Sample(step,displayRemaining(),seconds,icon,confidence,road,now,distancePlaceholder());return s.valid()?s:null;}
   String status(){
-   String turn=departure?"Start / weiterfahren":icon==3?"rechts":icon==2?"links":icon==9?"geradeaus":icon<0?"Richtung fehlt":"Pfeil "+icon;
-   String preview="Maps: "+turn+(step==null?" · Abbiegedistanz fehlt":stepImmediate?" · jetzt":" · in "+step+" m")+(seconds==null?"":" · "+(secondsEstimated?"ca. ":"")+(int)Math.ceil(seconds/60.0)+" min Restfahrzeit")+(distancePlaceholder()?" · Reststrecke: 1337 km (Platzhalter)":"");
-   if(step==null||seconds==null)return preview+" · "+(seconds==null?"Restfahrzeit fehlt. ":"")+"Keine Display-Übertragung.";
-   if(icon<0||confidence<.90f)return preview+" · Pfeil nicht sicher erkannt. Keine Übertragung.";
-   if(displayRemaining()<step)return preview+" · Streckenangaben widersprüchlich. Keine Übertragung.";
+   String turn=departure?"Départ / continuer":icon==3?"droite":icon==2?"gauche":icon==9?"tout droit":icon<0?"direction manquante": "Flèche "+icon;
+   String preview="Maps: "+turn+(step==null?" · distance du virage manquante":stepImmediate?" · maintenant": " · dans "+step+" m")+(seconds==null?"":" · "+(secondsEstimated? "env. ":"")+(int)Math.ceil(seconds/60.0)+" min restantes")+(distancePlaceholder()?" · distance restante : 1337 km (valeur de réserve)":"");
+   if(step==null||seconds==null)return preview+" · "+(seconds==null? "Temps restant manquant. ":"")+"Aucun envoi vers l'écran.";
+   if(icon<0||confidence<.90f)return preview+" · Flèche non reconnue de façon fiable. Aucun envoi.";
+   if(displayRemaining()<step)return preview+" · Distances incohérentes. Aucun envoi.";
    return preview+" · "+(textDirection?"Richtung aus Maps-Text.":"Modellscore "+Math.round(confidence*100)+" %.");
   }
  }

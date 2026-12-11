@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 /** Explicit user-controlled TFT data. Its runtime uses a monotonic clock, independent of Maps and wall-clock changes. */
@@ -15,7 +15,7 @@ final class ManualSender {
    return new Config(icon,road,integer(step,Integer.MAX_VALUE,"Abbiegedistanz"),decimal(remainingKm,1000,"Reststrecke"),decimal(minutes,60,"Restfahrzeit"),integer(duration,86400,"Sendedauer"),repeat,countdown);
   }
   private static int integer(String value,int limit,String field){try{String clean=value.trim();if(!clean.matches("[0-9]{1,10}"))throw new NumberFormatException();long n=Long.parseLong(clean);if(n>limit)throw new NumberFormatException();return(int)n;}catch(Exception e){throw new IllegalArgumentException(field+": eine ganze Zahl von 0 bis "+limit+" eingeben.");}}
-  private static int decimal(String value,int multiplier,String field){try{String clean=value.trim().replace(',','.');if(!clean.matches("[0-9]+(?:\\.[0-9]{1,3})?"))throw new NumberFormatException();return new BigDecimal(clean).multiply(BigDecimal.valueOf(multiplier)).setScale(0,RoundingMode.HALF_UP).intValueExact();}catch(Exception e){throw new IllegalArgumentException(field+": gültige positive Zahl oder 0 eingeben.");}}
+  private static int decimal(String value,int multiplier,String field){try{String clean=value.trim().replace(',','.');if(!clean.matches("[0-9]+(?:\\.[0-9]{1,3})?"))throw new NumberFormatException();return new BigDecimal(clean).multiply(BigDecimal.valueOf(multiplier)).setScale(0,RoundingMode.HALF_UP).intValueExact();}catch(Exception e){throw new IllegalArgumentException(field+": saisis un nombre positif valide ou 0.");}}
  }
  private Config config;private long started,lastSent;private boolean sent;
  boolean active(){return config!=null;}

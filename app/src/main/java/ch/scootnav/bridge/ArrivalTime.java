@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import java.util.*;
 import java.util.regex.*;
 /** Minute-resolution arrival clock minus the phone's current local time. */
