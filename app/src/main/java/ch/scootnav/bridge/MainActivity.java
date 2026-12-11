@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -22,6 +22,26 @@ import android.view.*;
 import android.widget.*;
 import java.util.*;
 public final class MainActivity extends Activity {
+ private static final String[] LANG_CODES={"system","fr","en","de","es","it"};
+ private static final String[] LANG_NAMES={"Système / System","Français","English","Deutsch","Español","Italiano"};
+ private void applySavedLocale(){
+  String code=getSharedPreferences("g3",MODE_PRIVATE).getString("lang","system");
+  if(code==null||code.equals("system")) return;
+  java.util.Locale locale=java.util.Locale.forLanguageTag(code);
+  java.util.Locale.setDefault(locale);
+  android.content.res.Configuration config=new android.content.res.Configuration(getResources().getConfiguration());
+  config.setLocale(locale);
+  getResources().updateConfiguration(config,getResources().getDisplayMetrics());
+ }
+ private void pickLanguage(){
+  String current=getSharedPreferences("g3",MODE_PRIVATE).getString("lang","system");
+  int checked=0; for(int i=0;i<LANG_CODES.length;i++) if(LANG_CODES[i].equals(current)) checked=i;
+  final int[] sel={checked};
+  new AlertDialog.Builder(this).setTitle("Langue / Language")
+   .setSingleChoiceItems(LANG_NAMES,checked,(d,w)->sel[0]=w)
+   .setPositiveButton("OK",(d,w)->{getSharedPreferences("g3",MODE_PRIVATE).edit().putString("lang",LANG_CODES[sel[0]]).apply(); recreate();})
+   .setNegativeButton("Annuler",null).show();
+ }
  /** Last values confirmed by the scooter in this connection; 0 / -1 = unknown. */
  static volatile int knownLevel,knownRange=-1;static volatile String settingsNote="";
  /** Sound jobs run on the service worker; these carry their result to the UI. */
@@ -44,14 +64,15 @@ public final class MainActivity extends Activity {
  private static final class Step {String number;TextView badge,title,sub,action;}
 
  @Override public void onCreate(Bundle saved){
+  applySavedLocale();
   night=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
   setTheme(night?android.R.style.Theme_Material_NoActionBar:android.R.style.Theme_Material_Light_NoActionBar);
   super.onCreate(saved);palette();systemBars();
   LinearLayout column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);int pad=dp(16);
   column.setOnApplyWindowInsetsListener((view,insets)->{view.setPadding(pad+insets.getSystemWindowInsetLeft(),dp(8)+insets.getSystemWindowInsetTop(),pad+insets.getSystemWindowInsetRight(),dp(24)+insets.getSystemWindowInsetBottom());return insets.consumeSystemWindowInsets();});
   ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);scroll.setClipToPadding(false);scroll.addView(column);setContentView(scroll);
-  header(column);scooterCard(column);setupCard(column);navigationCard(column);settingsCard(column);soundCard(column);logCard(column);infoCard(column);
-  ConnectService.log("ScootNav ouvert · Android "+Build.VERSION.RELEASE);
+  header(column);scooterCard(column);setupCard(column);navigationCard(column);settingsCard(column);logCard(column);infoCard(column);
+  ConnectService.log("NinePNJ ouvert · Android "+Build.VERSION.RELEASE);
  }
 
  // ── Farben und Systemleisten ─────────────────────────────
@@ -69,8 +90,9 @@ public final class MainActivity extends Activity {
   LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(2),dp(8),0,dp(4));column.addView(row);
   TextView logo=text("G3",15,ON_ACCENT,Typeface.DEFAULT_BOLD);logo.setGravity(Gravity.CENTER);logo.setBackground(shape(ACCENT,12,0));row.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
   LinearLayout titles=vertical();LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=dp(12);row.addView(titles,lp);
-  titles.addView(text("ScootNav",20,TEXT,Typeface.DEFAULT_BOLD));titles.addView(text("Ninebot G3 · F3 · ScootNav",12.5f,MUTED,null));
+  titles.addView(text("NinePNJ",20,TEXT,Typeface.DEFAULT_BOLD));titles.addView(text("Ninebot G3 · F3 · NinePNJ",12.5f,MUTED,null));
   chip=text("Hors ligne",13,MUTED,medium());chip.setPadding(dp(12),dp(6),dp(12),dp(6));chip.setCompoundDrawablePadding(dp(8));row.addView(chip);
+  TextView langBtn=text("FR/EN",12,MUTED,medium());langBtn.setPadding(dp(10),dp(6),dp(10),dp(6));langBtn.setOnClickListener(v->pickLanguage());row.addView(langBtn);
  }
 
  // ── Roller verbinden ─────────────────────────────────────
@@ -97,7 +119,7 @@ public final class MainActivity extends Activity {
   bluetoothStep=step(setupBody,"1","Autorisation Bluetooth","Pour chercher et connecter la trottinette.","Autoriser",this::permissions);
   listenerStep=step(setupBody,"2","Accès aux notifications","Pour lire les instructions de navigation Google Maps.","Ouvrir",()->startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
   batteryStep=step(setupBody,"3","Désactiver l'optimisation batterie · recommandé","Évite qu'Android coupe la connexion en route.","Ouvrir",()->{try{startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));}catch(Exception e){notice("Réglage indisponible.");}});
-  hint(card,"Accès notifications bloqué sur Android 13+ ? Dans Infos appli > ScootNav, active \"Autoriser les paramètres restreints\".",10);
+  hint(card,"Accès notifications bloqué sur Android 13+ ? Dans Infos appli > NinePNJ, active \"Autoriser les paramètres restreints\".",10);
  }
  private Step step(LinearLayout parent,String number,String title,String sub,String action,Runnable run){
   Step s=new Step();s.number=number;LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(0,dp(10),0,dp(10));parent.addView(r);
@@ -125,7 +147,7 @@ public final class MainActivity extends Activity {
   automatic.setPadding(dp(14),dp(12),dp(10),dp(12));automatic.setBackground(shape(SURFACE2,14,BORDER));automatic.setSwitchPadding(dp(12));
   automatic.setChecked(ConnectService.armed);automatic.setOnCheckedChangeListener((v,checked)->ConnectService.arm(checked));add(card,automatic,12);
   LinearLayout r=row(card,12);
-  cell(r,button("Ouvrir Google Maps",PRIMARY,()->{Intent i=getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps");if(i==null)notice("Google Maps ist nicht installiert.");else startActivity(i);}));
+  cell(r,button("Ouvrir Google Maps",PRIMARY,()->{Intent i=getPackageManager().getLaunchIntentForPackage("com.google.android.apps.maps");if(i==null)notice("Google Maps n'est pas installé.");else startActivity(i);}));
   TextView stop=button("Arrêter",DANGER_BUTTON,()->{automatic.setChecked(false);ConnectService s=ConnectService.instance;if(s!=null)s.stopNavigation();});cell(r,stop);
   hint(card,"Connecte-toi avant de partir et attends la première flèche. \"Arrêter\" coupe la navigation écran et l'automatique.",10);
   divider(card);TextView tools=text("Outils",14,MUTED,medium());add(card,tools,0);
@@ -159,10 +181,10 @@ public final class MainActivity extends Activity {
  private Spinner soundTarget,keyAction;private LinearLayout slotRow;private EditText slotField,maskField,startField,lengthField,scanFrom,scanTo,scanPause;private CheckBox normalize;
  private final List<View> soundWrites=new ArrayList<>();private AudioDecoder.Pcm decoded;private boolean toneSelected;private AudioTrack preview;
  private boolean scanRunning;private int scanValue,lastPlayed=-1;private final TreeSet<Integer> hits=new TreeSet<>();
- private final Runnable scanStep=new Runnable(){public void run(){if(!scanRunning)return;int[] r=scanRange();if(scanValue>r[1]){scanRunning=false;notice("Abspielen fertig."+(hits.isEmpty()?"":" Ton gehört bei: "+join(hits)+"."));renderSound();return;}playNumber(scanValue++);handler.postDelayed(this,Math.round(1000*Math.max(1f,number(scanPause,60,3))));}};
+ private final Runnable scanStep=new Runnable(){public void run(){if(!scanRunning)return;int[] r=scanRange();if(scanValue>r[1]){scanRunning=false;notice("Lecture terminée."+(hits.isEmpty()?"": " Son entendu sur : "+join(hits)+"."));renderSound();return;}playNumber(scanValue++);handler.postDelayed(this,Math.round(1000*Math.max(1f,number(scanPause,60,3))));}};
  private void soundCard(LinearLayout column){
   LinearLayout card=card(column);title(card,"Sons personnalisés","Bouton custom, alarme et son de démarrage · à l'arrêt uniquement");
-  LinearLayout r=row(card,14);cell(r,button("Choisir un fichier audio",TONAL,()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");try{startActivityForResult(i,PICK_AUDIO);}catch(Exception e){notice("Keine Datei-Auswahl verfügbar.");}}));
+  LinearLayout r=row(card,14);cell(r,button("Choisir un fichier audio",TONAL,()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");try{startActivityForResult(i,PICK_AUDIO);}catch(Exception e){notice("Sélecteur de fichier indisponible.");}}));
   cell(r,button("Son test (3 bips)",SECONDARY,()->{toneSelected=true;decoded=null;soundSource.setText("Testton: drei aufsteigende Pieptöne, 1,5 s");renderSound();}));
   soundSource=text("Aucun fichier sélectionné.",13.5f,MUTED,null);add(card,soundSource,10);
   LinearLayout times=row(card,4);startField=field(times,"Début (s)","0");lengthField=field(times,"Durée (s, max. 4)","4");
@@ -173,26 +195,26 @@ public final class MainActivity extends Activity {
   LinearLayout actions=row(card,12);cell(actions,button("Vorschau",SECONDARY,this::previewSound));uploadButton=button("Hochladen",PRIMARY,this::uploadSound);cell(actions,uploadButton);soundWrites.add(uploadButton);
   cancelButton=button("Upload abbrechen",DANGER_BUTTON,()->soundCancel=true);add(card,cancelButton,8);
   soundStatus=text("",13.5f,TEXT,medium());add(card,soundStatus,10);
-  divider(card);add(card,text("Eigener Sound oder Werkston",14,MUTED,medium()),0);
+  divider(card);add(card,text("Son personnalisé ou d'origine",14,MUTED,medium()),0);
   hint(card,"Ein Bit pro Ereignis in Register 0x1F. Der Upload setzt es automatisch; hier lässt es sich für das oben gewählte Ereignis umschalten.",6);
   LinearLayout bits=row(card,10);TextView bitsRead=button("Lesen",SECONDARY,()->soundJob(c->{int v=c.read(0x1f);bitsNote=bitsText(v);}));cell(bits,bitsRead);
-  TextView own=button("Eigener Sound",SECONDARY,()->toggleBits(true)),factory=button("Werkston",SECONDARY,()->toggleBits(false));cell(bits,own);cell(bits,factory);soundWrites.add(bitsRead);soundWrites.add(own);soundWrites.add(factory);
+  TextView own=button("Son personnalisé",SECONDARY,()->toggleBits(true)),factory=button("Son d'origine",SECONDARY,()->toggleBits(false));cell(bits,own);cell(bits,factory);soundWrites.add(bitsRead);soundWrites.add(own);soundWrites.add(factory);
   bitsState=text("",13,MUTED,null);add(card,bitsState,8);
-  divider(card);add(card,text("Custom-Taste belegen",14,MUTED,medium()),0);
+  divider(card);add(card,text("Action du bouton custom",14,MUTED,medium()),0);
   keyAction=spinner(labels(),7);add(card,keyAction,8);
-  LinearLayout keys=row(card,10);TextView keyReadButton=button("Lesen",SECONDARY,()->soundJob(c->{int v=c.read(0x4a);keyRead=v;keyNote="Aktuell: "+SoundFile.keyName(v);}));cell(keys,keyReadButton);
-  TextView keyWrite=button("Schreiben",PRIMARY,()->{int action=keyAction.getSelectedItemPosition()+1;soundJob(c->{int old=c.customKey(action);if(old!=action)previousKey=old;keyNote="Aktuell: "+SoundFile.keyName(action)+(old!=action?" · vorher "+SoundFile.keyName(old):"");});});cell(keys,keyWrite);
-  TextView keyBack=button("Zurück",SECONDARY,()->{int old=previousKey;if(old<1){notice("Keine vorherige Belegung gemerkt.");return;}soundJob(c->{c.customKey(old);previousKey=-1;keyRead=old;keyNote="Zurückgesetzt auf "+SoundFile.keyName(old);});});cell(keys,keyBack);
+  LinearLayout keys=row(card,10);TextView keyReadButton=button("Lesen",SECONDARY,()->soundJob(c->{int v=c.read(0x4a);keyRead=v;keyNote= "Actuel : "+SoundFile.keyName(v);}));cell(keys,keyReadButton);
+  TextView keyWrite=button("Schreiben",PRIMARY,()->{int action=keyAction.getSelectedItemPosition()+1;soundJob(c->{int old=c.customKey(action);if(old!=action)previousKey=old;keyNote= "Actuel : "+SoundFile.keyName(action)+(old!=action?" · vorher "+SoundFile.keyName(old):"");});});cell(keys,keyWrite);
+  TextView keyBack=button("Retour",SECONDARY,()->{int old=previousKey;if(old<1){notice("Aucune action précédente mémorisée.");return;}soundJob(c->{c.customKey(old);previousKey=-1;keyRead=old;keyNote= "Rétabli sur "+SoundFile.keyName(old);});});cell(keys,keyBack);
   soundWrites.add(keyReadButton);soundWrites.add(keyWrite);soundWrites.add(keyBack);
   keyState=text("",13,MUTED,null);add(card,keyState,8);
   divider(card);add(card,text("Alle Sounds abspielen",14,MUTED,medium()),0);
-  hint(card,"Spielt die Nummern nacheinander mit playSound (Register 0x77) ab. Es wird nichts hochgeladen.",6);
+  hint(card,"Joue les numéros un par un (registre 0x77). Aucun envoi.",6);
   LinearLayout range=row(card,4);scanFrom=field(range,"Von","0");scanTo=field(range,"Bis","255");scanPause=field(range,"Pause (s)","3");
   scanCurrent=text("—",34,ACCENT_STRONG,Typeface.DEFAULT_BOLD);scanCurrent.setGravity(Gravity.CENTER);scanCurrent.setPadding(0,dp(8),0,dp(8));scanCurrent.setBackground(shape(SURFACE2,14,BORDER));add(card,scanCurrent,10);
   LinearLayout scan=row(card,10);TextView prev=button("◀",SECONDARY,()->step(-1));cell(scan,prev);
-  scanButton=button("Start",PRIMARY,()->{if(scanRunning){scanRunning=false;handler.removeCallbacks(scanStep);}else{scanRunning=true;scanValue=scanRange()[0];handler.post(scanStep);}renderSound();});cell(scan,scanButton);
+  scanButton=button("Démarrer",PRIMARY,()->{if(scanRunning){scanRunning=false;handler.removeCallbacks(scanStep);}else{scanRunning=true;scanValue=scanRange()[0];handler.post(scanStep);}renderSound();});cell(scan,scanButton);
   TextView next=button("▶",SECONDARY,()->step(1));cell(scan,next);soundWrites.add(prev);soundWrites.add(scanButton);soundWrites.add(next);
-  TextView hit=button("Hier kam ein Ton",TONAL,()->{if(lastPlayed<0)return;hits.add(lastPlayed);ConnectService.log("Sound abspielen: Ton bei Nummer "+lastPlayed+" gehört.");renderSound();});add(card,hit,8);
+  TextView hit=button("Son entendu ici",TONAL,()->{if(lastPlayed<0)return;hits.add(lastPlayed);ConnectService.log( "Lecture son : son entendu au numéro "+lastPlayed+". ");renderSound();});add(card,hit,8);
   hitsText=text("",13,MUTED,null);add(card,hitsText,8);
   soundTarget.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> a,View v,int i,long id){renderSound();}public void onNothingSelected(AdapterView<?> a){}});
   for(EditText e:new EditText[]{slotField,maskField})e.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence c,int a,int b,int d){}public void onTextChanged(CharSequence c,int a,int b,int d){}public void afterTextChanged(android.text.Editable x){renderSound();}});
@@ -200,7 +222,7 @@ public final class MainActivity extends Activity {
  @Override protected void onActivityResult(int code,int result,Intent data){
   super.onActivityResult(code,result,data);if(code!=PICK_AUDIO||result!=RESULT_OK||data==null||data.getData()==null)return;Uri uri=data.getData();
   soundSource.setText("Lecture du fichier…");
-  new Thread(()->{try{AudioDecoder.Pcm pcm=AudioDecoder.decode(this,uri);runOnUiThread(()->{decoded=pcm;toneSelected=false;soundSource.setText(String.format(Locale.GERMANY,"Datei geladen · %.1f s · %d Hz",pcm.seconds(),pcm.rate));renderSound();});}
+  new Thread(()->{try{AudioDecoder.Pcm pcm=AudioDecoder.decode(this,uri);runOnUiThread(()->{decoded=pcm;toneSelected=false;soundSource.setText(String.format(Locale.FRANCE,"Datei geladen · %.1f s · %d Hz",pcm.seconds(),pcm.rate));renderSound();});}
    catch(Exception e){runOnUiThread(()->{decoded=null;soundSource.setText( "Fichier illisible : "+ConnectService.message(e));renderSound();});}}).start();
  }
  /** Selected target: slot and 0x1F mask; slot -1 = invalid input, mask -1 = invalid bit. */
@@ -208,32 +230,32 @@ public final class MainActivity extends Activity {
  private int targetMask(){int i=soundTarget.getSelectedItemPosition();if(i<3)return SoundFile.MASKS[i];String t=maskField.getText().toString().trim().toLowerCase(Locale.ROOT);if(t.isEmpty())return 0;
   try{int n=t.startsWith("0x")?Integer.parseInt(t.substring(2),16):Integer.parseInt(t);return n>0&&n<=0x8000&&(n&(n-1))==0?n:-1;}catch(NumberFormatException e){return -1;}}
  private float[] samples(){
-  if(toneSelected)return SoundFile.testTone();if(decoded==null)throw new IllegalStateException("Zuerst eine Audiodatei oder den Testton wählen.");
+  if(toneSelected)return SoundFile.testTone();if(decoded==null)throw new IllegalStateException("Choisis d'abord un fichier audio ou le son test.");
   return SoundFile.prepare(decoded.mono,decoded.rate,number(startField,3600,0),Math.max(0.2f,number(lengthField,SoundFile.MAX_SECONDS,SoundFile.MAX_SECONDS)),normalize.isChecked());
  }
  private void previewSound(){try{float[] s=samples();if(preview!=null)preview.release();preview=AudioDecoder.play(s);}catch(Exception e){notice(ConnectService.message(e));}}
  private void uploadSound(){
   int slot=targetSlot(),mask=targetMask(),event=soundTarget.getSelectedItemPosition();
-  if(slot<0||mask<0){notice(slot<0?"Slot-Nummer 0–255 eintragen.":"Bit in 0x1F: genau ein Bit, z. B. 0x8000, oder leer lassen.");return;}
+  if(slot<0||mask<0){notice(slot<0?"Saisis un numéro de slot 0–255.":"Bit dans 0x1F : un seul bit, ex. 0x8000, ou laisser vide.");return;}
   final byte[] payload;try{payload=SoundFile.payload(SoundFile.wav(samples()));}catch(Exception e){notice(ConnectService.message(e));return;}
   Runnable start=()->{soundCancel=false;soundDone=0;soundTotal=SoundFile.chunks(payload.length);soundNote="Upload in Slot "+slot+" läuft …";soundJob(c->{
     try{c.uploadSound(slot,payload,mask,(d,t)->{soundDone=d;soundTotal=t;},()->soundCancel);String extra=event==1?" Testen: Alarm am Roller auslösen.":event==2?" Testen: Roller aus- und einschalten.":"";
      // The button only plays the sound if its action is "custom sound"; otherwise it keeps e.g. the hazard lights.
-     if(event==0){int old=c.customKey(SoundFile.KEY_SOUND);if(old!=SoundFile.KEY_SOUND){previousKey=old;extra=" Custom-Taste von "+SoundFile.keyName(old)+" auf Soundeffekt umgestellt.";}keyRead=SoundFile.KEY_SOUND;keyNote="Aktuell: "+SoundFile.keyName(SoundFile.KEY_SOUND);extra+=" Testen: Custom-Taste drücken.";}
-     soundNote="Upload abgeschlossen, Prüfsumme vom Roller bestätigt"+(mask!=0?", eigener Sound aktiv.":".")+extra;
+     if(event==0){int old=c.customKey(SoundFile.KEY_SOUND);if(old!=SoundFile.KEY_SOUND){previousKey=old;extra= " Bouton custom changé de "+SoundFile.keyName(old)+" vers effet sonore.";}keyRead=SoundFile.KEY_SOUND;keyNote= "Actuel : "+SoundFile.keyName(SoundFile.KEY_SOUND);extra+=" Test : appuie sur le bouton custom.";}
+     soundNote="Envoi terminé, somme de contrôle confirmée par la trottinette"+(mask!=0?", son personnalisé actif.":".")+extra;
     }catch(Exception e){soundNote="Upload fehlgeschlagen: "+ConnectService.message(e);throw e;}});};
   // Slot 71 is confirmed by the capture, 73 by a test on the scooter; others need an explicit confirmation.
   if(slot==71||slot==73){start.run();return;}
-  AlertDialog d=new AlertDialog.Builder(this).setTitle("Slot "+slot+" nicht bestätigt").setMessage("Ein Upload in diesen Slot wurde am Roller noch nicht beobachtet. Ein unbekannter Slot kann abgelehnt werden oder einen vorhandenen Sound überschreiben."+(mask==0?" Register 0x1F wird nicht verändert.":"")).setPositiveButton("Trotzdem hochladen",(x,y)->start.run()).setNegativeButton("Abbrechen",null).show();
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("Slot "+slot+" non confirmé").setMessage("Aucun envoi vers ce slot n'a encore été observé sur la trottinette. Un slot inconnu peut être refusé ou écraser un son existant."+(mask==0?" Le registre 0x1F ne sera pas modifié.":"")).setPositiveButton("Envoyer quand même",(x,y)->start.run()).setNegativeButton("Annuler",null).show();
   d.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ACCENT);d.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(ACCENT);
  }
- private void toggleBits(boolean custom){int mask=targetMask();if(mask<=0){notice("Für dieses Ziel ist kein Bit in 0x1F bekannt.");return;}soundJob(c->{int v=c.soundBits(mask,custom);bitsNote=bitsText(v);});}
- private static String bitsText(int v){StringBuilder b=new StringBuilder(String.format(Locale.ROOT,"Register 0x1F = 0x%04x",v));for(int i=0;i<3;i++)b.append(" · ").append(SoundFile.EVENTS[i]).append((v&SoundFile.MASKS[i])!=0?": eigener Sound":": Werkston");return b.toString();}
+ private void toggleBits(boolean custom){int mask=targetMask();if(mask<=0){notice("Aucun bit 0x1F connu pour cette cible.");return;}soundJob(c->{int v=c.soundBits(mask,custom);bitsNote=bitsText(v);});}
+ private static String bitsText(int v){StringBuilder b=new StringBuilder(String.format(Locale.ROOT,"Register 0x1F = 0x%04x",v));for(int i=0;i<3;i++)b.append(" · ").append(SoundFile.EVENTS[i]).append((v&SoundFile.MASKS[i])!=0?": son personnalisé":": son d'origine");return b.toString();}
  private void soundJob(ConnectService.Job job){
   ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){notice("Zuerst Roller verbinden.");return;}if(soundBusy){notice("Es läuft bereits ein Sound-Befehl.");return;}
-  soundBusy=true;renderSound();s.command(c->{try{job.run(c);}catch(Exception e){if(soundNote.endsWith("läuft …"))soundNote="Fehlgeschlagen: "+ConnectService.message(e);throw e;}finally{soundBusy=false;}});
+  soundBusy=true;renderSound();s.command(c->{try{job.run(c);}catch(Exception e){if(soundNote.endsWith("läuft …"))soundNote="Échec: "+ConnectService.message(e);throw e;}finally{soundBusy=false;}});
  }
- private void playNumber(int n){lastPlayed=n;scanCurrent.setText(String.valueOf(n));ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){scanRunning=false;notice("Zuerst Roller verbinden.");renderSound();return;}s.command(c->{c.playSound(n);ConnectService.log("Sound abspielen: playSound "+n+".");});}
+ private void playNumber(int n){lastPlayed=n;scanCurrent.setText(String.valueOf(n));ConnectService s=ConnectService.instance;if(s==null||!ConnectService.connected){scanRunning=false;notice("Zuerst Roller verbinden.");renderSound();return;}s.command(c->{c.playSound(n);ConnectService.log( "Lecture son : playSound "+n+".");});}
  private void step(int delta){if(scanRunning){scanRunning=false;handler.removeCallbacks(scanStep);}int[] r=scanRange();playNumber(Math.min(r[1],Math.max(r[0],lastPlayed<0?r[0]:lastPlayed+delta)));renderSound();}
  private int[] scanRange(){int a=Math.round(number(scanFrom,255,0)),b=Math.round(number(scanTo,255,255));return a<=b?new int[]{a,b}:new int[]{b,a};}
  private static float number(EditText e,float max,float fallback){try{float v=Float.parseFloat(e.getText().toString().trim().replace(',','.'));return v>=0&&v<=max?v:fallback;}catch(NumberFormatException x){return fallback;}}
@@ -244,13 +266,13 @@ public final class MainActivity extends Activity {
   for(View v:soundWrites)enable(v,ready||v==scanButton&&scanRunning);enable(uploadButton,ready&&!scanRunning&&(toneSelected||decoded!=null));
   cancelButton.setVisibility(soundBusy&&soundNote.endsWith("läuft …")?View.VISIBLE:View.GONE);
   int i=soundTarget.getSelectedItemPosition(),slot=targetSlot(),mask=targetMask();slotRow.setVisibility(i==3?View.VISIBLE:View.GONE);
-  soundInfo.setText(i<3?String.format(Locale.ROOT,"Slot %d · Bit 0x%04x in Register 0x1F · %s",slot,mask,i==0?"am Roller bestätigt; stellt die Custom-Taste danach auf Soundeffekt":i==2?"am Roller bestätigt":"vom Segway-Server gemeldet, noch nicht getestet")
-   :slot<0?"Slot-Nummer 0–255 eintragen.":mask<0?"Bit in 0x1F: genau ein Bit, z. B. 0x8000, oder leer lassen.":"Slot "+slot+(mask==0?" · Register 0x1F bleibt unverändert.":String.format(Locale.ROOT," · Bit 0x%04x wird vorher gelöscht und danach gesetzt.",mask))+" Unbekannte Slots können abgelehnt werden oder einen Sound überschreiben.");
+  soundInfo.setText(i<3?String.format(Locale.ROOT,"Slot %d · Bit 0x%04x in Register 0x1F · %s",slot,mask,i==0?"confirmé sur la trottinette ; règle le bouton custom sur effet sonore":i==2?"confirmé sur la trottinette":"signalé par le serveur Segway, pas encore testé")
+   :slot<0?"Saisis un numéro de slot 0–255.":mask<0?"Bit dans 0x1F : un seul bit, ex. 0x8000, ou laisser vide.":"Slot "+slot+(mask==0?" · Le registre 0x1F reste inchangé.":String.format(Locale.ROOT," · Bit 0x%04x wird vorher gelöscht und danach gesetzt.",mask))+" Les slots inconnus peuvent être refusés ou écraser un son.");
   String progress=soundBusy&&soundNote.endsWith("läuft …")?" "+soundDone+"/"+soundTotal+" Pakete":"";
   soundStatus.setText(!connected?"Mit dem Roller verbinden, um Sounds hochzuladen.":!writable()?"Nur am MAX G3 freigegeben.":soundNote+progress);
   int read=keyRead;if(read>=1&&read<=8){keyRead=-1;if(keyAction.getSelectedItemPosition()!=read-1)keyAction.setSelection(read-1);}
-  keyState.setText(keyNote.isEmpty()?"Belegung noch nicht gelesen.":keyNote);bitsState.setText(bitsNote.isEmpty()?"Noch nicht gelesen.":bitsNote);
-  scanButton.setText(scanRunning?"Stopp":"Start");hitsText.setText(hits.isEmpty()?"Noch keine Nummer markiert.":"Ton gehört bei: "+join(hits));
+  keyState.setText(keyNote.isEmpty()?"Action pas encore lue.":keyNote);bitsState.setText(bitsNote.isEmpty()?"Pas encore lu.":bitsNote);
+  scanButton.setText(scanRunning?"Stop":"Démarrer");hitsText.setText(hits.isEmpty()?"Aucun numéro marqué.": "Son entendu sur : "+join(hits));
  }
  private EditText field(LinearLayout row,String label,String value){LinearLayout box=vertical();cell(row,box);box.addView(text(label,12.5f,MUTED,medium()));EditText e=new EditText(this);e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);e.setSingleLine(true);e.setText(value);e.setContentDescription(label);e.setBackgroundTintList(ColorStateList.valueOf(ACCENT));box.addView(e);return e;}
  private Spinner spinner(String[] items,int selected){Spinner s=new Spinner(this);ArrayAdapter<String> a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,items);a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);s.setAdapter(a);s.setSelection(selected);return s;}
@@ -259,17 +281,17 @@ public final class MainActivity extends Activity {
  private void logCard(LinearLayout column){
   LinearLayout card=card(column);LinearLayout head=row(card,0);head.setGravity(Gravity.CENTER_VERTICAL);
   head.addView(text("Protokoll",18,TEXT,Typeface.DEFAULT_BOLD),new LinearLayout.LayoutParams(0,-2,1));
-  TextView copy=button("Kopieren",TONAL,()->{clip("ScootNav Log",ConnectService.logs());notice("Log kopiert.");});copy.setMinHeight(dp(36));copy.setPadding(dp(14),dp(4),dp(14),dp(4));copy.setTextSize(TypedValue.COMPLEX_UNIT_SP,13.5f);head.addView(copy);
+  TextView copy=button("Copier",TONAL,()->{clip("NinePNJ Log",ConnectService.logs());notice("Log kopiert.");});copy.setMinHeight(dp(36));copy.setPadding(dp(14),dp(4),dp(14),dp(4));copy.setTextSize(TypedValue.COMPLEX_UNIT_SP,13.5f);head.addView(copy);
   logView=text("",11.5f,LOG_TEXT,Typeface.MONOSPACE);logView.setTextIsSelectable(true);logView.setPadding(dp(12),dp(10),dp(12),dp(10));logView.setBackground(shape(LOG_BG,14,0));logView.setLineSpacing(0,1.2f);add(card,logView,12);
-  LinearLayout r=row(card,10);logToggle=button("Alles anzeigen",SECONDARY,()->{logExpanded=!logExpanded;shownLog="";render();});cell(r,logToggle);
-  cell(r,button("Maps-Diagnose",SECONDARY,()->{clip("ScootNav Maps-Diagnose",MapsState.diagnostic);notice("Maps-Diagnose kopiert. Enthält den aktuellen Maps-Text und Straßennamen.");}));
-  hint(card,"Bei fehlenden Pfeilen zeigt die Maps-Diagnose, welche Angaben Android liefert. Sie enthält den Maps-Navigationstext einschließlich Straßennamen; andere Apps und Bluetooth-Schlüssel werden nicht erfasst.",10);
+  LinearLayout r=row(card,10);logToggle=button("Tout afficher",SECONDARY,()->{logExpanded=!logExpanded;shownLog="";render();});cell(r,logToggle);
+  cell(r,button("Maps-Diagnose",SECONDARY,()->{clip("NinePNJ Maps-Diagnose",MapsState.diagnostic);notice("Maps-Diagnose kopiert. Enthält den aktuellen Maps-Text und Straßennamen.");}));
+  hint(card,"Si les flèches manquent, le diagnostic Maps montre ce qu'Android fournit. Il contient le texte de navigation Maps (y compris noms de rue) ; les autres apps et clés Bluetooth ne sont pas capturées.",10);
  }
 
  // ── Hinweise ─────────────────────────────────────────────
  private void infoCard(LinearLayout column){
   LinearLayout card=card(column);TextView head=text("Hinweise und Lizenzen  ▾",15,TEXT,medium());add(card,head,0);
-  TextView body=text("Fehlt die Gesamt-Reststrecke in Maps, sendet die App 1337 km als festen Platzhalter. Abbiegedistanz und Richtung kommen weiterhin aus Maps.\n\nAndere Bluetooth-Apps vor dem Connexion schließen. Bei Bedarf ScootNav von der Akkuoptimierung ausnehmen.\n\nGoogle-Maps-Formate und Pfeilerkennung können je nach Version abweichen. Nicht erkennbare Hinweise stoppen die Übertragung. Die G3-Pakete sind am Roller bestätigt; Bluetooth und Maps-Erfassung wurden auf Android 16 bestätigt; neue Display-Funktionen am Roller prüfen.\n\nAndere App-Benachrichtigungen werden vor dem Lesen gefiltert. Kopplungsschlüssel bleiben im privaten App-Speicher. Keine Firmware-Updates. Modell: OpenDash / KTM-Nav-GEN3 (MIT); TensorFlow Lite (Apache 2.0). Lizenzen sind im APK und im Quellcode enthalten.",13,MUTED,null);
+  TextView body=text("Si Google Maps ne fournit pas la distance totale restante, l'app envoie 1337 km comme valeur de réserve. La distance du prochain virage et la direction viennent toujours de Maps.\n\nFerme les autres apps Bluetooth avant la connexion. Si besoin, exclue NinePNJ de l'optimisation batterie.\n\nLes formats Google Maps et la reconnaissance des flèches peuvent varier selon la version. Les instructions non reconnues stoppent l'envoi (pas de mauvaise flèche). Les paquets G3 sont confirmés sur trottinette ; Bluetooth/lecture Maps confirmés sur Android 16 ; teste les nouvelles fonctions écran sur ta trottinette.\n\nLes notifications des autres apps sont filtrées avant lecture. Les clés d'appairage restent dans le stockage privé de l'app. Pas de mise à jour firmware. Modèle : OpenDash / KTM-Nav-GEN3 (MIT) ; TensorFlow Lite (Apache 2.0). Licences dans l'APK et le code source.",13,MUTED,null);
   body.setVisibility(View.GONE);add(card,body,10);
   head.setOnClickListener(v->{boolean open=body.getVisibility()!=View.VISIBLE;body.setVisibility(open?View.VISIBLE:View.GONE);head.setText(open?"Hinweise und Lizenzen  ▴":"Hinweise und Lizenzen  ▾");});
  }
@@ -281,22 +303,22 @@ public final class MainActivity extends Activity {
   wasConnected=connected;
   // Read the current values once per connection, like the web app does after connecting.
   if(justConnected){ConnectService s=ConnectService.instance;if(s!=null){settingsNote="Lecture des valeurs…";s.command(readJob());}}
-  int state=connected?(ConnectService.manualActive||status.startsWith("Navigation ans G3")?NAVIGATING:CONNECTED):service!=null?(status.contains("Power-Taste")?PAIRING:CONNECTING):status.startsWith("Connexion fehlgeschlagen")||status.startsWith("Angehalten")?FAILED:OFFLINE;
+  int state=connected?(ConnectService.manualActive||status.startsWith("Navigation vers le G3")?NAVIGATING:CONNECTED):service!=null?(status.contains("Power-Taste")?PAIRING:CONNECTING):status.startsWith("Échec de connexion")||status.startsWith("Arrêté")?FAILED:OFFLINE;
   // Kopf-Chip
-  String[] chipText={"Hors ligne","Verbindet …","Koppeln","Connecté",ConnectService.manualActive?"Manuell":"Navigation","Fehler"};
+  String[] chipText={"Hors ligne","Connexion…","Appairage","Connecté",ConnectService.manualActive?"Manuel":"Navigation","Erreur"};
   int[] chipFg={MUTED,WARN,WARN,SUCCESS,ON_ACCENT,DANGER},chipBg={SURFACE2,WARN_SOFT,WARN_SOFT,SUCCESS_SOFT,ACCENT,DANGER_SOFT};
   chip.setText(chipText[state]);chip.setTextColor(chipFg[state]);chip.setBackground(shape(chipBg[state],99,state==OFFLINE?BORDER:0));
   GradientDrawable dot=oval(chipFg[state]);dot.setSize(dp(8),dp(8));chip.setCompoundDrawablesRelativeWithIntrinsicBounds(dot,null,null,null);
   // Statusfeld
-  statusTitle.setText(state==PAIRING?"Jetzt Power-Taste kurz drücken":state==OFFLINE&&!status.startsWith("Nicht verbunden")?status:state==OFFLINE?"Nicht verbunden":status);
-  statusDetail.setText(state==PAIRING?"Der Roller wartet auf die Bestätigung. Danach merkt sich die App die Kopplung.":state==OFFLINE?(hasLast()?"Letzter Roller ist gespeichert.":"Noch kein Roller gespeichert. Zuerst suchen."):state==CONNECTING?"Connexion wird aufgebaut …":state==FAILED?"Roller eingeschaltet? Segway-App geschlossen? Dann erneut versuchen oder neu koppeln.":ConnectService.manualActive?"Manueller Modus · Maps pausiert.":MapsState.status);
+  statusTitle.setText(state==PAIRING?"Appuie brièvement sur le bouton Power":state==OFFLINE&&!status.startsWith("Non connecté")?status:state==OFFLINE?"Non connecté":status);
+  statusDetail.setText(state==PAIRING?"La trottinette attend la confirmation. Ensuite l'app mémorisera l'appairage.":state==OFFLINE?(hasLast()?"Dernière trottinette mémorisée.":"Aucune trottinette enregistrée. Lance une recherche."):state==CONNECTING?"Connexion en cours…":state==FAILED?"Trottinette allumée ? App Segway fermée ? Réessaie ou refais l'appairage.":ConnectService.manualActive?"Mode manuel · Maps en pause.":MapsState.status);
   int boxBg=state==CONNECTED||state==NAVIGATING?SUCCESS_SOFT:state==PAIRING||state==CONNECTING?WARN_SOFT:state==FAILED?DANGER_SOFT:SURFACE2;
   int boxLine=state==PAIRING?WARN:state==FAILED?DANGER:state==CONNECTED||state==NAVIGATING?0:BORDER;
   statusBox.setBackground(shape(boxBg,14,boxLine));statusTitle.setTextColor(state==PAIRING||state==CONNECTING?WARN:state==FAILED?DANGER:state==CONNECTED||state==NAVIGATING?SUCCESS:TEXT);
   statusTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP,state==PAIRING?18:15.5f);
   // Connexionsknöpfe
   boolean online=service!=null;primaryMode=online?0:hasLast()?1:2;
-  primary.setText(online?(connected?"Connexion trennen":"Abbrechen"):hasLast()?"Mit letztem Roller verbinden":"Chercher la trottinette");style(primary,online?DANGER_BUTTON:PRIMARY);
+  primary.setText(online?(connected?"Connexion trennen":"Annuler"):hasLast()?"Mit letztem Roller verbinden":"Chercher la trottinette");style(primary,online?DANGER_BUTTON:PRIMARY);
   secondaryRow.setVisibility(!online&&hasLast()?View.VISIBLE:View.GONE);
   enable(search,!scanning);
   scanRow.setVisibility(scanning?View.VISIBLE:View.GONE);devices.setVisibility(online?View.GONE:View.VISIBLE);
@@ -305,14 +327,14 @@ public final class MainActivity extends Activity {
   // Einrichtung
   boolean bt=allowed(),listener=MapsState.listenerReady,battery=batteryUnrestricted();
   stepState(bluetoothStep,bt);stepState(listenerStep,listener);stepState(batteryStep,battery);
-  int done=(bt?1:0)+(listener?1:0)+(battery?1:0);setupSummary.setText(bt&&listener?"Bereit ✓":done+" von 3");setupSummary.setTextColor(bt&&listener?SUCCESS:MUTED);
+  int done=(bt?1:0)+(listener?1:0)+(battery?1:0);setupSummary.setText(bt&&listener?"Prêt ✓":done+" von 3");setupSummary.setTextColor(bt&&listener?SUCCESS:MUTED);
   // Navigation
   if(automatic.isChecked()!=ConnectService.armed)automatic.setChecked(ConnectService.armed);
   MapsState.Sample sample=MapsState.current;boolean live=state==NAVIGATING||sample!=null&&connected&&ConnectService.armed;
   if(ConnectService.manualActive){turn.set(-1,ON_ACCENT);navMain.setText("Envoi manuel");navRoad.setText(ConnectService.manualStatus);navMeta.setText("Google Maps en pause");}
   else if(sample!=null){turn.set(sample.icon,live?ON_ACCENT:ACCENT_STRONG);navMain.setText(distance(sample.step));navRoad.setText(sample.road==null||sample.road.isEmpty()?"Dem Straßenverlauf folgen":sample.road);
-   navMeta.setText((sample.distancePlaceholder?"Reststrecke unbekannt":distance(sample.remaining)+" verbleibend")+" · ca. "+Math.max(1,(sample.seconds+59)/60)+" min");}
-  else{turn.set(-1,MUTED);navMain.setText(connected?"En attente de Google Maps":"Keine Navigation");navRoad.setText(ConnectService.armed?"In Google Maps eine Route starten.":"Maps-Automatik ist aus.");navMeta.setText(MapsState.status);}
+   navMeta.setText((sample.distancePlaceholder?"Distance restante inconnue":distance(sample.remaining)+" restante")+" · ca. "+Math.max(1,(sample.seconds+59)/60)+" min");}
+  else{turn.set(-1,MUTED);navMain.setText(connected?"En attente de Google Maps":"Pas de navigation");navRoad.setText(ConnectService.armed?"Lance un itinéraire dans Google Maps.":"Automatique Maps désactivé.");navMeta.setText(MapsState.status);}
   maneuver.setBackground(shape(live||ConnectService.manualActive?ACCENT:SURFACE2,18,live||ConnectService.manualActive?0:BORDER));
   int fg=live||ConnectService.manualActive?ON_ACCENT:TEXT;navMain.setTextColor(fg);navRoad.setTextColor(fg);navMeta.setTextColor(live||ConnectService.manualActive?ON_ACCENT:MUTED);navMeta.setAlpha(live?.85f:1f);
   manualState.setText(ConnectService.manualStatus);manualStop.setVisibility(ConnectService.manualActive?View.VISIBLE:View.GONE);
@@ -321,16 +343,16 @@ public final class MainActivity extends Activity {
   for(View v:levels)enable(v,connected&&writable());for(View v:ranges)enable(v,connected&&writable());
   for(int i=0;i<3;i++)style(levels[i],knownLevel==i+1?SELECTED:SECONDARY);
   style(ranges[0],knownRange==1?SELECTED:SECONDARY);style(ranges[1],knownRange==0?SELECTED:SECONDARY);
-  String known=(knownLevel>=1&&knownLevel<=3?"Aktuell: Stufe "+knownLevel:knownLevel!=0?"Unbekannter Stufenwert: "+knownLevel:"Stufe noch nicht gelesen")+" · Reichweite "+(knownRange<0?"unbekannt":knownRange==1?"activé":"désactivé");
+  String known=(knownLevel>=1&&knownLevel<=3? "Actuel : niveau "+knownLevel:knownLevel!=0? "Valeur niveau inconnue : "+knownLevel:"Stufe noch nicht gelesen")+" · Reichweite "+(knownRange<0?"inconnue":knownRange==1?"activé":"désactivé");
   if(connected&&!writable())known+="\nNur Lesen: Die Register-Zuordnung ist für dieses Modell (z. B. F3) nicht bestätigt, daher sind Änderungen gesperrt.";
   settingsInfo.setText(!connected?"Mit dem Roller verbinden, um Werte zu lesen und zu ändern.":settingsNote.isEmpty()?known:settingsNote+"\n"+known);
   // Protokoll
   String all=ConnectService.logs(),visible=all;
   if(!logExpanded){String[] lines=all.split("\n");int from=Math.max(0,lines.length-14);StringBuilder b=new StringBuilder();for(int i=from;i<lines.length;i++){if(b.length()>0)b.append('\n');b.append(lines[i]);}visible=b.toString();}
-  if(!visible.equals(shownLog)){shownLog=visible;logView.setText(visible.isEmpty()?"Noch keine Einträge.":visible);}
-  logToggle.setText(logExpanded?"Weniger anzeigen":"Alles anzeigen");
+  if(!visible.equals(shownLog)){shownLog=visible;logView.setText(visible.isEmpty()?"Aucune entrée.":visible);}
+  logToggle.setText(logExpanded?"Moins afficher":"Tout afficher");
  }
- private static String distance(int meters){return meters<1000?meters+" m":String.format(Locale.GERMANY,"%.1f km",meters/1000f);}
+ private static String distance(int meters){return meters<1000?meters+" m":String.format(Locale.FRANCE,"%.1f km",meters/1000f);}
  private boolean hasLast(){SharedPreferences p=getSharedPreferences("g3",MODE_PRIVATE);return p.getString("device",null)!=null&&p.getString("name",null)!=null;}
  private boolean batteryUnrestricted(){try{return ((PowerManager)getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());}catch(Exception e){return false;}}
 
@@ -338,16 +360,16 @@ public final class MainActivity extends Activity {
  private void manualDialog(){
   LinearLayout form=new LinearLayout(this);form.setOrientation(1);int pad=dp(20);form.setPadding(pad,dp(8),pad,0);ScrollView scroll=new ScrollView(this);scroll.addView(form);
   android.content.SharedPreferences preferences=getSharedPreferences("g3",MODE_PRIVATE);
-  fieldLabel(form,"Richtung");Spinner direction=new Spinner(this);String[] names={"Vorwärts / geradeaus","Links","Rechts","Leicht links","Leicht rechts","Scharf links","Scharf rechts","Wenden","Kreisverkehr rechts","Kreisverkehr links","Ziel erreicht"};int[] icons={9,2,3,4,5,6,7,8,11,12,15};ArrayAdapter<String> options=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,names);options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);direction.setAdapter(options);direction.setSelection(Math.min(names.length-1,Math.max(0,preferences.getInt("manualDirection",1))));form.addView(direction);
+  fieldLabel(form,"Direction");Spinner direction=new Spinner(this);String[] names={"Tout droit","Gauche","Droite","Légèrement à gauche","Légèrement à droite","Fortement à gauche","Fortement à droite","Demi-tour","Rond-point à droite","Rond-point à gauche","Arrivée"};int[] icons={9,2,3,4,5,6,7,8,11,12,15};ArrayAdapter<String> options=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,names);options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);direction.setAdapter(options);direction.setSelection(Math.min(names.length-1,Math.max(0,preferences.getInt("manualDirection",1))));form.addView(direction);
   EditText road=manualField(form,"Straße",preferences.getString("manualRoad","TESTSTRASSE"),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_WORDS);
   EditText step=manualField(form,"Entfernung bis zum Abbiegen (m)",preferences.getString("manualStep","100"),InputType.TYPE_CLASS_NUMBER);
   EditText minutes=manualField(form,"Restfahrzeit (Minuten)",preferences.getString("manualMinutes","5"),InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
   EditText remaining=manualField(form,"Reststrecke (km)",preferences.getString("manualRemaining","1337"),InputType.TYPE_CLASS_NUMBER|InputType.TYPE_NUMBER_FLAG_DECIMAL);
   EditText duration=manualField(form,"Sendedauer (Sekunden, 0 = bis Stopp)",preferences.getString("manualDuration","0"),InputType.TYPE_CLASS_NUMBER);
   CheckBox countdown=new CheckBox(this);countdown.setText("Compter le temps restant");countdown.setButtonTintList(ColorStateList.valueOf(ACCENT));countdown.setChecked(preferences.getBoolean("manualCountdown",false));add(form,countdown,10);
-  hint(form,"Ohne Google Maps oder Benachrichtigungszugriff nutzbar. Dauersenden wiederholt ungefähr jede Sekunde. Die Vorgaben ersetzen vorübergehend die Maps-Navigation. Nach dem Stopp kannst du die Maps-Automatik wieder einschalten.",8);
+  hint(form,"Utilisable sans Google Maps ni accès notifications. Le mode continu renvoie environ chaque seconde. Ces valeurs remplacent temporairement la navigation Maps. Après arrêt, tu peux réactiver l'automatique Maps.",8);
   TextView error=text("",13.5f,DANGER,medium());add(form,error,6);
-  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Manuelle Display-Navigation").setView(scroll).setPositiveButton("Dauersenden",null).setNeutralButton("Einmal",null).setNegativeButton("Abbrechen",null).create();
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Manuelle Display-Navigation").setView(scroll).setPositiveButton("en continu",null).setNeutralButton("Einmal",null).setNegativeButton("Annuler",null).create();
   dialog.setOnShowListener(shown->{for(int which:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEUTRAL,AlertDialog.BUTTON_NEGATIVE})dialog.getButton(which).setTextColor(ACCENT);
    for(int which:new int[]{AlertDialog.BUTTON_POSITIVE,AlertDialog.BUTTON_NEUTRAL}){final boolean repeat=which==AlertDialog.BUTTON_POSITIVE;dialog.getButton(which).setOnClickListener(v->{try{
     ConnectService service=ConnectService.instance;if(service==null||!ConnectService.connected)throw new IllegalArgumentException("Zuerst mit dem Roller verbinden.");
@@ -363,17 +385,17 @@ public final class MainActivity extends Activity {
  /** The key this app created at the Power-button pairing; never read from the scooter. Same format as the web app. */
  private String storedKey(){SharedPreferences p=getSharedPreferences("g3",MODE_PRIVATE);String a=p.getString("device",null),k=a==null?null:p.getString("pair:"+a,null);if(k==null)return null;try{return NinebotCrypto.hex(android.util.Base64.decode(k,android.util.Base64.NO_WRAP));}catch(Exception e){return null;}}
  private void showPairingKey(){
-  String key=storedKey();if(key==null){notice("Für den letzten Roller ist noch kein Schlüssel gespeichert.");return;}
+  String key=storedKey();if(key==null){notice("Aucune clé enregistrée pour la dernière trottinette.");return;}
   LinearLayout box=vertical();int pad=dp(20);box.setPadding(pad,dp(8),pad,0);
   box.addView(text("Roller: "+getSharedPreferences("g3",MODE_PRIVATE).getString("name","?"),13.5f,MUTED,null));
   TextView value=text(key,17,TEXT,Typeface.MONOSPACE);value.setTextIsSelectable(true);value.setPadding(dp(12),dp(10),dp(12),dp(10));value.setBackground(shape(SURFACE2,12,BORDER));add(box,value,10);
-  TextView warn=text("Wer diesen Schlüssel hat, kann sich mit deinem Roller verbinden und Einstellungen ändern. Nicht öffentlich teilen. In der Web-App lässt er sich unter „Connexionseinstellungen“ eintragen.",12.5f,WARN,null);add(box,warn,10);
-  AlertDialog d=new AlertDialog.Builder(this).setTitle("Pairing-Schlüssel").setView(box).setPositiveButton("Kopieren",(x,y)->{
-    ClipData clip=ClipData.newPlainText("Pairing-Schlüssel",key);
+  TextView warn=text("Toute personne avec cette clé peut se connecter à ta trottinette et modifier ses réglages. Ne la partage pas. Tu peux l'utiliser dans la web-app g3-connect (réglages de connexion).",12.5f,WARN,null);add(box,warn,10);
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("Clé d'appairage").setView(box).setPositiveButton("Copier",(x,y)->{
+    ClipData clip=ClipData.newPlainText("Clé d'appairage",key);
     // Android 13+ hides sensitive clips in the clipboard preview.
     if(Build.VERSION.SDK_INT>=33){PersistableBundle extras=new PersistableBundle();extras.putBoolean(ClipDescription.EXTRA_IS_SENSITIVE,true);clip.getDescription().setExtras(extras);}
-    ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(clip);Toast.makeText(this,"Schlüssel kopiert.",Toast.LENGTH_SHORT).show();
-   }).setNegativeButton("Schließen",null).show();
+    ((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(clip);Toast.makeText(this,"Clé copiée.",Toast.LENGTH_SHORT).show();
+   }).setNegativeButton("Fermer",null).show();
   d.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ACCENT);d.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(ACCENT);
  }
 
@@ -382,7 +404,7 @@ public final class MainActivity extends Activity {
  private void permissions(){List<String> names=new ArrayList<>();if(Build.VERSION.SDK_INT>=31){names.add(Manifest.permission.BLUETOOTH_SCAN);names.add(Manifest.permission.BLUETOOTH_CONNECT);}else names.add(Manifest.permission.ACCESS_FINE_LOCATION);if(Build.VERSION.SDK_INT>=33)names.add(Manifest.permission.POST_NOTIFICATIONS);requestPermissions(names.toArray(new String[0]),1);}
  @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){render();}
  private boolean allowed(){return Build.VERSION.SDK_INT>=31?checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN)==PackageManager.PERMISSION_GRANTED&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED:checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;}
- private void search(){if(!allowed()){permissions();notice("Berechtigung erlauben und Suche erneut starten.");return;}stopScan();try{BluetoothAdapter a=((BluetoothManager)getSystemService(BLUETOOTH_SERVICE)).getAdapter();if(a==null||!a.isEnabled()){notice("Bluetooth einschalten.");return;}scanner=a.getBluetoothLeScanner();devices.removeAllViews();seen.clear();scanning=true;searched=true;render();
+ private void search(){if(!allowed()){permissions();notice("Berechtigung erlauben und Suche erneut starten.");return;}stopScan();try{BluetoothAdapter a=((BluetoothManager)getSystemService(BLUETOOTH_SERVICE)).getAdapter();if(a==null||!a.isEnabled()){notice("Active le Bluetooth.");return;}scanner=a.getBluetoothLeScanner();devices.removeAllViews();seen.clear();scanning=true;searched=true;render();
    // No filter: some G3 advertisements omit service UUIDs. Only recognizable Ninebot devices enter the list.
    scanner.startScan(null,new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),scan);handler.postDelayed(()->{stopScan();render();if(seen.isEmpty())notice(showAll?"Kein Gerät mit Namen gefunden. Roller einschalten; auf Android 8–11 auch Standort einschalten.":"Kein Roller gefunden. Roller einschalten; auf Android 8–11 auch Standort einschalten. Sonst „Alle Geräte zeigen“.");},10000);
   }catch(Exception e){scanning=false;notice(ConnectService.message(e));}}

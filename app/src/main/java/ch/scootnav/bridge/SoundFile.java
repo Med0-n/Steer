@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;

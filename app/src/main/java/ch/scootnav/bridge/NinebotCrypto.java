@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 import java.util.*;
 import java.security.MessageDigest;
 import javax.crypto.Cipher;

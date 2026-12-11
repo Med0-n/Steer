@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 /** In-memory only; navigation text and roads never enter persisted logs. */
 final class MapsState {
  static volatile boolean listenerReady;

@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 /** Explicit user-controlled TFT data. Its runtime uses a monotonic clock, independent of Maps and wall-clock changes. */
@@ -7,7 +7,7 @@ final class ManualSender {
   final int icon,step,remaining,seconds,duration;final String road;final boolean repeat,countdown;
   Config(int icon,String road,int step,int remaining,int seconds,int duration,boolean repeat,boolean countdown){
    MapsState.Sample probe=new MapsState.Sample(step,remaining,seconds,icon,1,road,0);
-   if(!probe.valid())throw new IllegalArgumentException("Richtung, Entfernungen oder Restzeit ungültig. Reststrecke muss mindestens der Abbiegedistanz entsprechen.");
+   if(!probe.valid())throw new IllegalArgumentException("Direction, distances ou temps restant invalides. La distance restante doit être >= distance du virage.");
    if(duration<0||duration>86400)throw new IllegalArgumentException("Sendedauer: 0 bis 86400 Sekunden.");
    this.icon=icon;this.road=road==null?"":road.replace('\u0000',' ').trim();this.step=step;this.remaining=remaining;this.seconds=seconds;this.duration=duration;this.repeat=repeat;this.countdown=countdown;
   }
@@ -30,5 +30,5 @@ final class ManualSender {
   MapsState.Sample sample=new MapsState.Sample(c.step,c.remaining,seconds,c.icon,1,c.road,wallTime,false,c.road);
   navigation.tick(true,true,sample,wallTime);sent=true;lastSent=elapsed;
  }
- String status(long elapsed){Config c=config;if(c==null)return "Manuelles Senden aus.";String time=c.duration==0?"bis Stopp":Math.max(0,c.duration-(Math.max(0,elapsed-started)/1000))+" s verbleibend";return "Manuell: "+(c.repeat?"Dauersenden (ca. 1×/s)":"Einmal gesendet")+" · "+time;}
+ String status(long elapsed){Config c=config;if(c==null)return "Envoi manuel inactif.";String time=c.duration==0?"bis Stopp":Math.max(0,c.duration-(Math.max(0,elapsed-started)/1000))+" s verbleibend";return "Manuell: "+(c.repeat?"en continu (ca. 1×/s)":"Einmal envoyé")+" · "+time;}
 }

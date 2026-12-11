@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 import android.content.Context;
 import android.media.*;
 import android.net.Uri;
@@ -12,7 +12,7 @@ final class AudioDecoder {
   try{
    extractor.setDataSource(context,uri,null);MediaFormat format=null;
    for(int i=0;i<extractor.getTrackCount()&&format==null;i++){MediaFormat f=extractor.getTrackFormat(i);String mime=f.getString(MediaFormat.KEY_MIME);if(mime!=null&&mime.startsWith("audio/")){extractor.selectTrack(i);format=f;}}
-   if(format==null)throw new IllegalArgumentException("Keine Audiospur in der Datei.");
+   if(format==null)throw new IllegalArgumentException("Aucune piste audio dans le fichier.");
    int rate=format.getInteger(MediaFormat.KEY_SAMPLE_RATE),channels=format.getInteger(MediaFormat.KEY_CHANNEL_COUNT),encoding=AudioFormat.ENCODING_PCM_16BIT;
    codec=MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME));codec.configure(format,null,null,0);codec.start();
    float[] out=new float[rate*4];int size=0;boolean inputDone=false;MediaCodec.BufferInfo info=new MediaCodec.BufferInfo();

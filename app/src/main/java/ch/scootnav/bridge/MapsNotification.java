@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 import java.util.*;
 import java.util.regex.*;
 /** Pure parser for whitelisted Google Maps text fields. Uses explicit durations first; arrival-clock subtraction is an approximate fallback. */

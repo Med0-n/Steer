@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 /** Host-testable navigation lifecycle. A changing screen/app is not a navigation stop. */
 final class NavigationLoop {
  interface Display {void start()throws Exception;void update(MapsState.Sample s,int total)throws Exception;void stop()throws Exception;}

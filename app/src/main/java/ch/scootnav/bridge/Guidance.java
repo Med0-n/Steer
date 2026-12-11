@@ -1,4 +1,4 @@
-package ch.scootnav.bridge;
+package ch.ninepnj.bridge;
 import java.util.regex.*;
 /** Pure parsing: unknown fields stay unknown; street names never supply distance or time. */
 public final class Guidance {
