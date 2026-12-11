@@ -92,8 +92,8 @@ public final class MainActivity extends Activity {
 
  // ── Farben und Systemleisten ─────────────────────────────
  private void palette(){
-  if(night){BG=0xFF0B1015;SURFACE=0xFF11171E;SURFACE2=0xFF17202A;BORDER=0xFF232E3A;BORDER_STRONG=0xFF33414F;TEXT=0xFFE7EDF3;MUTED=0xFF93A2B2;ACCENT=0xFF2CCDB9;ACCENT_STRONG=0xFF6EE6D6;ACCENT_SOFT=0xFF0F2D2A;ON_ACCENT=0xFF04241F;DANGER=0xFFFF7B6E;DANGER_SOFT=0xFF361613;SUCCESS=0xFF4FD394;SUCCESS_SOFT=0xFF0F2A1D;WARN=0xFFFFBB45;WARN_SOFT=0xFF30230B;LOG_BG=0xFF070B0F;LOG_TEXT=0xFFCFDBE6;}
-  else{BG=0xFFF2F4F7;SURFACE=0xFFFFFFFF;SURFACE2=0xFFF5F7FA;BORDER=0xFFE1E6EC;BORDER_STRONG=0xFFC9D2DC;TEXT=0xFF101828;MUTED=0xFF5D6B7A;ACCENT=0xFF0B7D73;ACCENT_STRONG=0xFF075E57;ACCENT_SOFT=0xFFE2F4F1;ON_ACCENT=0xFFFFFFFF;DANGER=0xFFC0291C;DANGER_SOFT=0xFFFDECEB;SUCCESS=0xFF08794A;SUCCESS_SOFT=0xFFE5F6ED;WARN=0xFF9A5800;WARN_SOFT=0xFFFFF4E2;LOG_BG=0xFF0F151C;LOG_TEXT=0xFFD4DFEA;}
+  if(night){BG=0xFF101214;SURFACE=0xFF171A1D;SURFACE2=0xFF1D2126;BORDER=0xFF2A2F35;BORDER_STRONG=0xFF3A4148;TEXT=0xFFF1F3F5;MUTED=0xFFA0A8B0;ACCENT=0xFFECEFF1;ACCENT_STRONG=0xFFFFFFFF;ACCENT_SOFT=0xFF23282D;ON_ACCENT=0xFF111315;DANGER=0xFFE06A5F;DANGER_SOFT=0xFF2A1A19;SUCCESS=0xFF7BCB9A;SUCCESS_SOFT=0xFF16231C;WARN=0xFFE2B45A;WARN_SOFT=0xFF2A2416;LOG_BG=0xFF0C0E10;LOG_TEXT=0xFFD7DDE2;}
+  else{BG=0xFFF6F7F8;SURFACE=0xFFFFFFFF;SURFACE2=0xFFF2F4F6;BORDER=0xFFE3E6EA;BORDER_STRONG=0xFFC9CFD6;TEXT=0xFF171A1D;MUTED=0xFF66707A;ACCENT=0xFF1F2328;ACCENT_STRONG=0xFF111315;ACCENT_SOFT=0xFFECEFF2;ON_ACCENT=0xFFFFFFFF;DANGER=0xFFB94A40;DANGER_SOFT=0xFFFBEAE8;SUCCESS=0xFF2E7D57;SUCCESS_SOFT=0xFFEAF5EF;WARN=0xFF9A6A1A;WARN_SOFT=0xFFF8F1E3;LOG_BG=0xFF111315;LOG_TEXT=0xFFDCE2E8;}
  }
  @SuppressWarnings("deprecation") private void systemBars(){
   Window w=getWindow();w.getDecorView().setBackgroundColor(BG);w.setStatusBarColor(BG);w.setNavigationBarColor(BG);
@@ -117,9 +117,9 @@ public final class MainActivity extends Activity {
  // ── Kopf ─────────────────────────────────────────────────
  private void header(LinearLayout column){
   LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(2),dp(8),0,dp(4));column.addView(row);
-  TextView logo=text("G3",15,ON_ACCENT,Typeface.DEFAULT_BOLD);logo.setGravity(Gravity.CENTER);logo.setBackground(shape(ACCENT,12,0));row.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
+  TextView logo=text("G3",14,TEXT,Typeface.DEFAULT_BOLD);logo.setGravity(Gravity.CENTER);logo.setBackground(shape(SURFACE2,8,BORDER));row.addView(logo,new LinearLayout.LayoutParams(dp(40),dp(40)));
   LinearLayout titles=vertical();LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=dp(12);row.addView(titles,lp);
-  titles.addView(text("NinePNJ",20,TEXT,Typeface.DEFAULT_BOLD));titles.addView(text("Ninebot G3 · F3 · NinePNJ",12.5f,MUTED,null));
+  titles.addView(text("NinePNJ",19,TEXT,Typeface.DEFAULT_BOLD));titles.addView(text("Navigation G3 · Google Maps",12.5f,MUTED,null));
   chip=text("Hors ligne",13,MUTED,medium());chip.setPadding(dp(12),dp(6),dp(12),dp(6));chip.setCompoundDrawablePadding(dp(8));row.addView(chip);
   TextView langBtn=text("FR/EN",12,MUTED,medium());langBtn.setPadding(dp(10),dp(6),dp(10),dp(6));langBtn.setOnClickListener(v->pickLanguage());row.addView(langBtn);
  }
@@ -215,9 +215,9 @@ public final class MainActivity extends Activity {
   hint(card,"Lecture indicative (registre VCU). Aucune modification vitesse/région/puissance moteur — 100 % conforme à l'homologation.",8);
  }
  private TextView metric(LinearLayout row,String label,String value){
-  LinearLayout box=vertical();box.setPadding(dp(12),dp(12),dp(12),dp(12));box.setBackground(shape(SURFACE2,14,BORDER));cell(row,box);
-  box.addView(text(label,12,MUTED,medium()));
-  TextView v=text(value,22,TEXT,Typeface.DEFAULT_BOLD);box.addView(v);return v;
+  LinearLayout box=vertical();box.setPadding(dp(10),dp(10),dp(10),dp(10));box.setBackground(shape(SURFACE2,8,BORDER));cell(row,box);
+  box.addView(text(label,11,MUTED,medium()));
+  TextView v=text(value,20,TEXT,Typeface.DEFAULT_BOLD);box.addView(v);return v;
  }
  // ── Einstellungen ────────────────────────────────────────
  private void settingsCard(LinearLayout column){
@@ -501,7 +501,7 @@ public final class MainActivity extends Activity {
   item.addView(text("Connexion",14,ACCENT_STRONG,medium()));add(devices,item,8);
  }
  private void last(boolean force){String a=getSharedPreferences("g3",MODE_PRIVATE).getString("device",null),n=getSharedPreferences("g3",MODE_PRIVATE).getString("name",null);if(a==null||n==null){notice("Cherche et sélectionne d'abord une trottinette.");return;}connect(a,n,force);}
- private void connect(String address,String name,boolean force){if(!allowed()){permissions();return;}stopScan();if(ConnectService.instance!=null){notice("Vor einem neuen Connexionsversuch zuerst trennen.");return;}Intent i=new Intent(this,ConnectService.class).setAction("connect").putExtra("address",address).putExtra("name",name).putExtra("force",force);try{startForegroundService(i);}catch(Exception e){notice(ConnectService.message(e));}handler.postDelayed(this::render,150);}
+ private void connect(String address,String name,boolean force){if(!allowed()){permissions();return;}stopScan();if(ConnectService.instance!=null){notice("Déconnecte-toi d'abord avant une nouvelle tentative.");return;}Intent i=new Intent(this,ConnectService.class).setAction("connect").putExtra("address",address).putExtra("name",name).putExtra("force",force);try{startForegroundService(i);}catch(Exception e){notice(ConnectService.message(e));}handler.postDelayed(this::render,150);}
  private void stopScan(){if(scanner!=null&&scanning)try{scanner.stopScan(scan);}catch(Exception ignored){}scanning=false;}
  private void notice(String text){Toast.makeText(this,text,Toast.LENGTH_LONG).show();ConnectService.log(text);}
  private void clip(String label,String value){((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText(label,value));}
@@ -522,14 +522,14 @@ public final class MainActivity extends Activity {
  private LinearLayout row(LinearLayout parent,int top){LinearLayout r=new LinearLayout(this);add(parent,r,top);return r;}
  private void cell(LinearLayout row,View v){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);if(row.getChildCount()>0)lp.leftMargin=dp(8);row.addView(v,lp);}
  private void divider(LinearLayout parent){View d=new View(this);d.setBackgroundColor(BORDER);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(1));lp.topMargin=dp(16);lp.bottomMargin=dp(14);parent.addView(d,lp);}
- private LinearLayout card(LinearLayout column){LinearLayout c=vertical();c.setPadding(dp(18),dp(18),dp(18),dp(18));c.setBackground(shape(SURFACE,22,BORDER));c.setElevation(night?0:dp(1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(14);column.addView(c,lp);return c;}
- private void title(LinearLayout card,String title,String sub){card.addView(text(title,18,TEXT,Typeface.DEFAULT_BOLD));if(sub!=null)add(card,text(sub,13,MUTED,null),2);}
- private TextView button(String label,int style,Runnable action){TextView b=text(label,15,TEXT,medium());b.setGravity(Gravity.CENTER);b.setMinHeight(dp(48));b.setPadding(dp(14),dp(10),dp(14),dp(10));b.setClickable(true);b.setFocusable(true);b.setOnClickListener(v->action.run());style(b,style);return b;}
+ private LinearLayout card(LinearLayout column){LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));c.setBackground(shape(SURFACE,12,BORDER));c.setElevation(0);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(10);column.addView(c,lp);return c;}
+ private void title(LinearLayout card,String title,String sub){card.addView(text(title,16,TEXT,Typeface.DEFAULT_BOLD));if(sub!=null)add(card,text(sub,12.5f,MUTED,null),2);}
+ private TextView button(String label,int style,Runnable action){TextView b=text(label,14,TEXT,medium());b.setGravity(Gravity.CENTER);b.setMinHeight(dp(44));b.setPadding(dp(12),dp(9),dp(12),dp(9));b.setClickable(true);b.setFocusable(true);b.setOnClickListener(v->action.run());style(b,style);return b;}
  private void style(TextView b,int style){
   Integer current=(Integer)b.getTag();if(current!=null&&current==style)return;b.setTag(style);
   int fill,fg,line=0;
-  switch(style){case PRIMARY:fill=ACCENT;fg=ON_ACCENT;break;case DANGER_BUTTON:fill=SURFACE;fg=DANGER;line=DANGER;break;case TONAL:fill=ACCENT_SOFT;fg=ACCENT_STRONG;break;case SELECTED:fill=ACCENT_SOFT;fg=ACCENT_STRONG;line=ACCENT;break;default:fill=SURFACE;fg=TEXT;line=BORDER_STRONG;}
-  b.setTextColor(fg);b.setBackground(pressable(fill,14,line,fg));
+  switch(style){case PRIMARY:fill=ACCENT;fg=ON_ACCENT;break;case DANGER_BUTTON:fill=SURFACE;fg=DANGER;line=DANGER;break;case TONAL:fill=SURFACE2;fg=TEXT;line=BORDER;break;case SELECTED:fill=ACCENT_SOFT;fg=TEXT;line=BORDER_STRONG;break;default:fill=SURFACE;fg=TEXT;line=BORDER;}
+  b.setTextColor(fg);b.setBackground(pressable(fill,8,line,fg));
  }
  private void enable(View v,boolean on){v.setEnabled(on);v.setAlpha(on?1f:.4f);}
 }
