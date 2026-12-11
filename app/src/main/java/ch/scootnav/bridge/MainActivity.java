@@ -1,4 +1,4 @@
-package ch.ninepnj.bridge;
+package ch.scootnav.bridge;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -51,7 +51,8 @@ public final class MainActivity extends Activity {
  private int BG,SURFACE,SURFACE2,BORDER,BORDER_STRONG,TEXT,MUTED,ACCENT,ACCENT_STRONG,ACCENT_SOFT,ON_ACCENT,DANGER,DANGER_SOFT,SUCCESS,SUCCESS_SOFT,WARN,WARN_SOFT,LOG_BG,LOG_TEXT;
  private boolean night;
  private TextView keyButton,chip,statusTitle,statusDetail,primary,search,repair,scanLabel,setupSummary,navMain,navRoad,navMeta,manualState,manualStop,settingsInfo,logView,logToggle;
- private LinearLayout statusBox,secondaryRow,devices,scanRow,maneuver,setupBody;private TurnIcon turn;private Switch automatic;
+ private LinearLayout statusBox,secondaryRow,devices,scanRow,maneuver,setupBody,tabDrive,tabSound;private TurnIcon turn;private Switch automatic;
+ private TextView tabDriveBtn,tabSoundBtn; private int selectedTab=0;
  private final TextView[] levels=new TextView[3],ranges=new TextView[2];private final List<View> needsConnection=new ArrayList<>();
  private Step bluetoothStep,listenerStep,batteryStep;private boolean logExpanded,wasConnected;private String shownLog="";private int primaryMode;
  private BluetoothLeScanner scanner;private boolean scanning,showAll,searched;private TextView showAllButton;private final Set<String> seen=new HashSet<>();private final Handler handler=new Handler(Looper.getMainLooper());
@@ -71,7 +72,12 @@ public final class MainActivity extends Activity {
   LinearLayout column=new LinearLayout(this);column.setOrientation(LinearLayout.VERTICAL);int pad=dp(16);
   column.setOnApplyWindowInsetsListener((view,insets)->{view.setPadding(pad+insets.getSystemWindowInsetLeft(),dp(8)+insets.getSystemWindowInsetTop(),pad+insets.getSystemWindowInsetRight(),dp(24)+insets.getSystemWindowInsetBottom());return insets.consumeSystemWindowInsets();});
   ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);scroll.setClipToPadding(false);scroll.addView(column);setContentView(scroll);
-  header(column);scooterCard(column);setupCard(column);navigationCard(column);telemetryCard(column);settingsCard(column);soundCard(column);logCard(column);infoCard(column);
+  header(column);
+  tabBar(column);
+  tabDrive=vertical(); tabSound=vertical(); column.addView(tabDrive); column.addView(tabSound);
+  scooterCard(tabDrive); telemetryCard(tabDrive); navigationCard(tabDrive); handlebarCard(tabDrive); settingsCard(tabDrive); setupCard(tabDrive); infoCard(tabDrive);
+  soundCard(tabSound); logCard(tabSound);
+  showTab(0);
   ConnectService.log("NinePNJ ouvert · Android "+Build.VERSION.RELEASE);
   maybeOnboarding();
  }
@@ -94,6 +100,20 @@ public final class MainActivity extends Activity {
   if(!night)w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
  }
 
+
+ private void tabBar(LinearLayout column){
+  LinearLayout row=row(column,8); row.setPadding(0,dp(8),0,dp(8));
+  tabDriveBtn=button("Conduite",PRIMARY,()->showTab(0));
+  tabSoundBtn=button("Sound Studio",SECONDARY,()->showTab(1));
+  cell(row,tabDriveBtn); cell(row,tabSoundBtn);
+ }
+ private void showTab(int tab){
+  selectedTab=tab;
+  if(tabDrive!=null) tabDrive.setVisibility(tab==0?View.VISIBLE:View.GONE);
+  if(tabSound!=null) tabSound.setVisibility(tab==1?View.VISIBLE:View.GONE);
+  if(tabDriveBtn!=null){ tabDriveBtn.setBackground(shape(tab==0?ACCENT:SURFACE2,12,tab==0?0:BORDER)); tabDriveBtn.setTextColor(tab==0?ON_ACCENT:TEXT); }
+  if(tabSoundBtn!=null){ tabSoundBtn.setBackground(shape(tab==1?ACCENT:SURFACE2,12,tab==1?0:BORDER)); tabSoundBtn.setTextColor(tab==1?ON_ACCENT:TEXT); }
+ }
  // ── Kopf ─────────────────────────────────────────────────
  private void header(LinearLayout column){
   LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(2),dp(8),0,dp(4));column.addView(row);
@@ -145,7 +165,7 @@ public final class MainActivity extends Activity {
 
  // ── Navigation ───────────────────────────────────────────
  private void navigationCard(LinearLayout column){
-  LinearLayout card=card(column);title(card,"Navigation","Google Maps → écran G3");
+  LinearLayout card=card(column);title(card,"Pont Navigation GPS","Google Maps → écran G3 (Premium futur : Waze / Komoot / OsmAnd)");
   maneuver=new LinearLayout(this);maneuver.setGravity(Gravity.CENTER_VERTICAL);maneuver.setPadding(dp(14),dp(14),dp(16),dp(14));add(card,maneuver,12);
   FrameLayout tile=new FrameLayout(this);tile.setBackground(shape(0x1F808080,16,0));maneuver.addView(tile,new LinearLayout.LayoutParams(dp(64),dp(64)));
   turn=new TurnIcon(this);FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(dp(42),dp(42),Gravity.CENTER);tile.addView(turn,ip);
@@ -168,10 +188,25 @@ public final class MainActivity extends Activity {
  }
 
 
+
+ private void handlebarCard(LinearLayout column){
+  LinearLayout card=card(column);title(card,"Bouton guidon (0x4A)","Choisis l'action du bouton physique");
+  add(card,text("Actions sûres (recommandées)",14,TEXT,medium()),10);
+  add(card,text("Warnings (6) · Boost (7) · Régénération (4) · Son personnalisé (8)",13,MUTED,null),4);
+  add(card,text("Fonctions expérimentales (selon firmware)",14,TEXT,medium()),12);
+  add(card,text("Hill Hold (2) · Mode parking (1) · Mode piéton (3) · Moteur simple/double (5). À tester à l'arrêt, en sécurité.",13,MUTED,null),4);
+  Spinner action=spinner(labels(),7); add(card,action,10);
+  LinearLayout r=row(card,10);
+  TextView readBtn=button("Lire",SECONDARY,()->soundJob(c->{int v=c.read(0x4a); keyRead=v; keyNote="Actuel : "+SoundFile.keyName(v);})); cell(r,readBtn);
+  TextView applyBtn=button("Appliquer",PRIMARY,()->{int a=action.getSelectedItemPosition()+1; soundJob(c->{int old=c.customKey(a); if(old!=a) previousKey=old; keyNote="Actuel : "+SoundFile.keyName(a)+(old!=a?" · avant "+SoundFile.keyName(old):"");});}); cell(r,applyBtn);
+  TextView restoreBtn=button("Config d'origine",DANGER_BUTTON,this::restoreSegwayDefaults); cell(r,restoreBtn);
+  soundWrites.add(readBtn); soundWrites.add(applyBtn); soundWrites.add(restoreBtn);
+  hint(card,"Le changement est écrit sur la trottinette (à l'arrêt). Son personnalisé nécessite un son uploadé (onglet Sound Studio).",8);
+ }
  // ── Conduite ─────────────────────────────────────────────
  private TextView speedValue,batteryValue,tempValue,tripValue,rangeValue;
  private void telemetryCard(LinearLayout column){
-  LinearLayout card=card(column);title(card,"Tableau de bord","Données lues sur la trottinette (si supportées)");
+  LinearLayout card=card(column);title(card,"Conduite en direct","Batterie, vitesse, température, trajet (lecture trottinette)");
   LinearLayout grid=row(card,8);
   speedValue=metric(grid,"Vitesse","--"); batteryValue=metric(grid,"Batterie","--");
   LinearLayout grid2=row(card,8);
