@@ -18,7 +18,7 @@ final class IconModel {
   String text=new String(read(c.getAssets().open("maneuver_labels.txt")),"UTF-8").trim();String[] lines=text.split("\\s+");labels=new int[lines.length];
   for(int i=0;i<lines.length;i++)labels[i]=Integer.parseInt(lines[i]);
   int[] shape=model.getInputTensor(0).shape(),output=model.getOutputTensor(0).shape();
-  if(!Arrays.equals(shape,new int[]{1,96,96,3})||output.length!=2||output[1]!=labels.length)throw new IllegalStateException("Format du modèle incompatible.");
+  if(!Arrays.equals(shape,new int[]{1,96,96,3})||output.length!=2||output[1]!=labels.length)throw new IllegalStateException("Incompatible model format.");
  }
  synchronized Result classify(Context c,Icon icon){
   if(icon==null)return new Result(-1,0);

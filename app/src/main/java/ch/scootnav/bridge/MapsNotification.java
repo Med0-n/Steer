@@ -16,12 +16,12 @@ final class MapsNotification {
   int displayRemaining(){return distancePlaceholder()?PLACEHOLDER_METERS:remaining;}
   MapsState.Sample sample(long now){if(step==null||seconds==null)return null;MapsState.Sample s=new MapsState.Sample(step,displayRemaining(),seconds,icon,confidence,road,now,distancePlaceholder());return s.valid()?s:null;}
   String status(){
-   String turn=departure?"Départ / continuer":icon==3?"droite":icon==2?"gauche":icon==9?"tout droit":icon<0?"direction manquante": "Flèche "+icon;
-   String preview="Maps: "+turn+(step==null?" · distance du virage manquante":stepImmediate?" · maintenant": " · dans "+step+" m")+(seconds==null?"":" · "+(secondsEstimated? "env. ":"")+(int)Math.ceil(seconds/60.0)+" min restantes")+(distancePlaceholder()?" · distance restante : 1337 km (valeur de réserve)":"");
-   if(step==null||seconds==null)return preview+" · "+(seconds==null? "Temps restant manquant. ":"")+"Aucun envoi vers l'écran.";
-   if(icon<0||confidence<.90f)return preview+" · Flèche non reconnue de façon fiable. Aucun envoi.";
-   if(displayRemaining()<step)return preview+" · Distances incohérentes. Aucun envoi.";
-   return preview+" · "+(textDirection?"Direction détectée depuis le texte Maps.":"Modellscore "+Math.round(confidence*100)+" %.");
+   String turn=departure?"Depart / continue":icon==3?"right":icon==2?"left":icon==9?"straight":icon<0?"direction missing": "Arrow "+icon;
+   String preview="Maps: "+turn+(step==null?" · turn distance missing":stepImmediate?" · now": " · dans "+step+" m")+(seconds==null?"":" · "+(secondsEstimated? "approx. ":"")+(int)Math.ceil(seconds/60.0)+" min remaining")+(distancePlaceholder()?" · remaining distance: 1337 km (placeholder)":"");
+   if(step==null||seconds==null)return preview+" · "+(seconds==null? "Remaining time manquant. ":"")+"No screen update sent.";
+   if(icon<0||confidence<.90f)return preview+" · Arrow not recognized reliably. No update sent.";
+   if(displayRemaining()<step)return preview+" · Inconsistent distances. No update sent.";
+   return preview+" · "+(textDirection?"Direction detected from Maps text.":"Modellscore "+Math.round(confidence*100)+" %.");
   }
  }
  static Result parse(Map<String,String> fields,int modelIcon,float modelScore){return parse(fields,modelIcon,modelScore,System.currentTimeMillis(),TimeZone.getDefault());}

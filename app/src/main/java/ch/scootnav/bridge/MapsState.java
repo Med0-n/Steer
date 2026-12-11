@@ -2,9 +2,9 @@ package ch.scootnav.bridge;
 /** In-memory only; navigation text and roads never enter persisted logs. */
 final class MapsState {
  static volatile boolean listenerReady;
- static volatile String diagnostic="Aucun message de navigation Google Maps capturé.";
+ static volatile String diagnostic="No Google Maps navigation message captured.";
  static volatile Sample current;
- static volatile String status="Aucune instruction Google Maps pour l'instant.";
+ static volatile String status="No Google Maps instruction yet.";
  static final class Sample {
   final int step,remaining,seconds,icon;final float confidence;final String road,currentRoad;final long observedAt;final boolean distancePlaceholder;
   Sample(int step,int remaining,int seconds,int icon,float confidence,String road,long time){this(step,remaining,seconds,icon,confidence,road,time,false);}

@@ -8,9 +8,9 @@ import org.json.JSONObject;
 public final class MapsListener extends NotificationListenerService {
  private IconModel classifier;private final Handler handler=new Handler(Looper.getMainLooper());private long removedAt;private String routeKey;
  private final Runnable poll=new Runnable(){public void run(){if(!MapsState.listenerReady)return;refresh();handler.postDelayed(this,1000);}};
- @Override public void onListenerConnected(){MapsState.listenerReady=true;closeModel();try{classifier=new IconModel(this);}catch(Exception ignored){MapsState.clear("Modèle de flèches non chargé.");}handler.removeCallbacks(poll);handler.post(poll);}
- @Override public void onListenerDisconnected(){MapsState.listenerReady=false;handler.removeCallbacks(poll);MapsState.clear("Accès notifications déconnecté.");closeModel();}
- @Override public void onDestroy(){MapsState.listenerReady=false;handler.removeCallbacksAndMessages(null);MapsState.clear("Service Maps arrêté.");closeModel();super.onDestroy();}
+ @Override public void onListenerConnected(){MapsState.listenerReady=true;closeModel();try{classifier=new IconModel(this);}catch(Exception ignored){MapsState.clear("Arrow model not loaded.");}handler.removeCallbacks(poll);handler.post(poll);}
+ @Override public void onListenerDisconnected(){MapsState.listenerReady=false;handler.removeCallbacks(poll);MapsState.clear("Notification access disconnected.");closeModel();}
+ @Override public void onDestroy(){MapsState.listenerReady=false;handler.removeCallbacksAndMessages(null);MapsState.clear("Maps service stopped.");closeModel();super.onDestroy();}
  private void closeModel(){if(classifier!=null){classifier.close();classifier=null;}}
  @Override public void onNotificationPosted(StatusBarNotification n){if(!"com.google.android.apps.maps".equals(n.getPackageName()))return;handler.post(()->refresh());}
  @Override public void onNotificationRemoved(StatusBarNotification n){if(!"com.google.android.apps.maps".equals(n.getPackageName()))return;if(n.getKey().equals(routeKey)){removedAt=System.currentTimeMillis();handler.postDelayed(()->refresh(),1250);}}
@@ -21,7 +21,7 @@ public final class MapsListener extends NotificationListenerService {
     if(isRoute&&(best==null||n.getPostTime()>best.getPostTime()))best=n;
    }
    if(best==null&&fallback!=null&&routeKey==null)best=fallback;
-   if(best==null){if(fallback!=null){Notification pending=fallback.getNotification();Map<String,String> raw=fields(pending.extras);MapsNotification.Result parsed=MapsNotification.parse(raw,-1,0);diagnostic(pending,raw,parsed,new IconModel.Result(-1,0));}if(removedAt==0||System.currentTimeMillis()-removedAt>=1200){routeKey=null;MapsState.clear("Navigation Google Maps terminée ou pas encore démarrée.");}return;}
+   if(best==null){if(fallback!=null){Notification pending=fallback.getNotification();Map<String,String> raw=fields(pending.extras);MapsNotification.Result parsed=MapsNotification.parse(raw,-1,0);diagnostic(pending,raw,parsed,new IconModel.Result(-1,0));}if(removedAt==0||System.currentTimeMillis()-removedAt>=1200){routeKey=null;MapsState.clear("Google Maps navigation finished or not started yet.");}return;}
    removedAt=0;Notification note=best.getNotification();Bundle e=note.extras;
    if(MapsNotification.parse(fields(e),-1,0).candidate())routeKey=best.getKey();
    Map<String,String> fields=fields(e);
@@ -30,7 +30,7 @@ public final class MapsListener extends NotificationListenerService {
    diagnostic(note,fields,result,model);
    MapsState.current=result.sample(System.currentTimeMillis());MapsState.status=result.status();
 
-  }catch(Exception e){MapsState.clear("Impossible de lire les notifications Maps.");}}
+  }catch(Exception e){MapsState.clear("Cannot read Maps notifications.");}}
  private static Map<String,String> fields(Bundle extras){Map<String,String> out=new LinkedHashMap<>();if(extras==null)return out;
   for(String key:MapsNotification.FIELDS){CharSequence value;
    if(MapsNotification.LINES.equals(key)){CharSequence[] lines=extras.getCharSequenceArray(key);StringBuilder text=new StringBuilder();if(lines!=null)for(CharSequence line:lines)if(line!=null){if(text.length()>0)text.append('\n');text.append(line);}value=text;}
