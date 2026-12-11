@@ -1,0 +1,6 @@
+ch.scootnav.bridge
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+mipmap ic_launcher
+string app_name
+string maps_listener_label

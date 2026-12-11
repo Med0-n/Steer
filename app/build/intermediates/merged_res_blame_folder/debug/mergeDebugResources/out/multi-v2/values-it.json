@@ -1,0 +1,26 @@
+{
+    "logs": [
+        {
+            "outputFile": "ch.scootnav.bridge.app-mergeDebugResources-2:/values-it/values-it.xml",
+            "map": [
+                {
+                    "source": "/home/med0/g3nav/app/src/main/res/values-it/strings.xml",
+                    "from": {
+                        "startLines": "1,2",
+                        "startColumns": "4,4",
+                        "startOffsets": "16,62",
+                        "endColumns": "45,84",
+                        "endOffsets": "57,142"
+                    },
+                    "to": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,101",
+                        "endColumns": "45,84",
+                        "endOffsets": "96,181"
+                    }
+                }
+            ]
+        }
+    ]
+}

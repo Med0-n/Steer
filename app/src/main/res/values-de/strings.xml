@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ScootNav</string>
+    <string name="maps_listener_label">Google-Maps-Navigation für ScootNav</string>
+</resources>

@@ -1,0 +1,146 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:1:1-35:12
+INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:1:1-35:12
+INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:1:1-35:12
+INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:1:1-35:12
+MERGED from [org.tensorflow:tensorflow-lite:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/78dc3d4ffa11b3410eed2fe47ac1de0b/transformed/tensorflow-lite-2.16.1/AndroidManifest.xml:2:1-11:12
+MERGED from [org.tensorflow:tensorflow-lite-api:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/6c1925617308871bb0b2b2d8b173fe46/transformed/tensorflow-lite-api-2.16.1/AndroidManifest.xml:2:1-11:12
+	package
+		INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:1:11-69
+uses-sdk
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:2:5-74
+INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:2:5-74
+INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:2:5-74
+MERGED from [org.tensorflow:tensorflow-lite:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/78dc3d4ffa11b3410eed2fe47ac1de0b/transformed/tensorflow-lite-2.16.1/AndroidManifest.xml:6:5-7:38
+MERGED from [org.tensorflow:tensorflow-lite:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/78dc3d4ffa11b3410eed2fe47ac1de0b/transformed/tensorflow-lite-2.16.1/AndroidManifest.xml:6:5-7:38
+MERGED from [org.tensorflow:tensorflow-lite-api:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/6c1925617308871bb0b2b2d8b173fe46/transformed/tensorflow-lite-api-2.16.1/AndroidManifest.xml:6:5-7:38
+MERGED from [org.tensorflow:tensorflow-lite-api:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/6c1925617308871bb0b2b2d8b173fe46/transformed/tensorflow-lite-api-2.16.1/AndroidManifest.xml:6:5-7:38
+	android:targetSdkVersion
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:2:42-71
+		INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:2:15-41
+		INJECTED from /home/med0/g3nav/app/src/main/AndroidManifest.xml
+uses-feature#android.hardware.bluetooth_le
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:3:5-90
+	android:required
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:3:64-87
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:3:19-63
+uses-permission#android.permission.BLUETOOTH
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:4:5-95
+	android:maxSdkVersion
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:4:66-92
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:4:22-65
+uses-permission#android.permission.BLUETOOTH_ADMIN
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:5:5-101
+	android:maxSdkVersion
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:5:72-98
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:5:22-71
+uses-permission#android.permission.ACCESS_FINE_LOCATION
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:6:5-106
+	android:maxSdkVersion
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:6:77-103
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:6:22-76
+uses-permission#android.permission.BLUETOOTH_SCAN
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:7:5-120
+	android:usesPermissionFlags
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:7:71-117
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:7:22-70
+uses-permission#android.permission.BLUETOOTH_CONNECT
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:8:5-76
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:8:22-73
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:9:5-77
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:9:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:10:5-77
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:10:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:11:5-94
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:11:22-91
+uses-permission#android.permission.WAKE_LOCK
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:12:5-68
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:12:22-65
+queries
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:13:5-79
+package#com.google.android.apps.maps
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:13:14-69
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:13:23-66
+application
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:14:5-34:19
+MERGED from [org.tensorflow:tensorflow-lite:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/78dc3d4ffa11b3410eed2fe47ac1de0b/transformed/tensorflow-lite-2.16.1/AndroidManifest.xml:9:5-20
+MERGED from [org.tensorflow:tensorflow-lite:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/78dc3d4ffa11b3410eed2fe47ac1de0b/transformed/tensorflow-lite-2.16.1/AndroidManifest.xml:9:5-20
+MERGED from [org.tensorflow:tensorflow-lite-api:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/6c1925617308871bb0b2b2d8b173fe46/transformed/tensorflow-lite-api-2.16.1/AndroidManifest.xml:9:5-20
+MERGED from [org.tensorflow:tensorflow-lite-api:2.16.1] /home/med0/.gradle/caches/8.14.3/transforms/6c1925617308871bb0b2b2d8b173fe46/transformed/tensorflow-lite-api-2.16.1/AndroidManifest.xml:9:5-20
+	android:extractNativeLibs
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:21:9-41
+	android:supportsRtl
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:20:9-35
+	android:label
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:15:9-41
+	android:roundIcon
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:17:9-48
+	android:icon
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:16:9-43
+	android:allowBackup
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:19:9-36
+	android:theme
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:18:9-72
+activity#ch.scootnav.bridge.MainActivity
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:22:9-27:20
+	android:exported
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:22:48-71
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:22:19-47
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:23:13-26:29
+action#android.intent.action.MAIN
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:24:17-68
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:24:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:25:17-76
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:25:27-74
+service#ch.scootnav.bridge.ConnectService
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:28:9-124
+	android:exported
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:28:49-73
+	android:foregroundServiceType
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:28:74-121
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:28:18-48
+service#ch.scootnav.bridge.MapsListener
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:29:9-33:19
+	android:label
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:29:47-90
+	android:exported
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:29:166-189
+	android:permission
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:29:91-165
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:29:18-46
+intent-filter#action:name:android.service.notification.NotificationListenerService
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:30:13-32:29
+action#android.service.notification.NotificationListenerService
+ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:31:17-98
+	android:name
+		ADDED from /home/med0/g3nav/app/src/main/AndroidManifest.xml:31:25-96

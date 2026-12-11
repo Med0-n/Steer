@@ -1,0 +1,5 @@
+ch.scootnav.bridge:string/app_name = 0x7f030000
+ch.scootnav.bridge:string/maps_listener_label = 0x7f030001
+ch.scootnav.bridge:drawable/ic_launcher_foreground = 0x7f010001
+ch.scootnav.bridge:mipmap/ic_launcher = 0x7f020000
+ch.scootnav.bridge:drawable/ic_launcher_background = 0x7f010000
