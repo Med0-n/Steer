@@ -84,7 +84,7 @@ public final class MainActivity extends Activity {
   infoCard(advBody); logCard(advBody);
   soundCard(tabSound);
   showTab(0);
-  ConnectService.log("NinePNJ ouvert · Android "+Build.VERSION.RELEASE);
+  ConnectService.log("NinePNJ opened · Android "+Build.VERSION.RELEASE);
   maybeOnboarding();
  }
  private void maybeOnboarding(){
@@ -148,13 +148,14 @@ public final class MainActivity extends Activity {
 
  // ── Einrichtung ──────────────────────────────────────────
  private void setupCard(LinearLayout column){
-  LinearLayout card=card(column);LinearLayout head=row(card,0);head.setGravity(Gravity.CENTER_VERTICAL);
-  TextView t=text("Configuration",18,TEXT,Typeface.DEFAULT_BOLD);head.addView(t,new LinearLayout.LayoutParams(0,-2,1));setupSummary=text("",13,MUTED,medium());head.addView(setupSummary);
-  setupBody=vertical();add(card,setupBody,6);
-  bluetoothStep=step(setupBody,"1","Autorisation Bluetooth","Pour chercher et connecter la trottinette.","Allow",this::permissions);
+  LinearLayout body=collapsibleCard(column,"Setup","Permissions needed for scan & navigation","Bluetooth is needed to connect. Notification access is needed to read Google Maps directions. Battery optimization off keeps the connection alive.",false);
+  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);
+  setupSummary=text("",13,MUTED,medium());head.addView(setupSummary); body.addView(head);
+  setupBody=vertical();add(body,setupBody,6);
+  bluetoothStep=step(setupBody,"1","Bluetooth permission","To scan and connect to the scooter.","Allow",this::permissions);
   listenerStep=step(setupBody,"2","Notification access","To read Google Maps navigation instructions.","Open",()->startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
-  batteryStep=step(setupBody,"3","Disable battery optimization · recommended","Prevents Android from killing the connection while riding.","Open",()->{try{startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));}catch(Exception e){notice("Setting unavailable.");}});
-  hint(card,"Notification access blocked on Android 13+? In App info > NinePNJ, enable \"Allow restricted settings\".",10);
+  batteryStep=step(setupBody,"3","Disable battery optimization","Recommended so Android doesn't kill the connection.","Open",()->{try{startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));}catch(Exception e){notice("Setting unavailable.");}});
+  hint(body,"Notification access blocked on Android 13+? In App info > NinePNJ, enable \"Allow restricted settings\".",10);
  }
  private Step step(LinearLayout parent,String number,String title,String sub,String action,Runnable run){
   Step s=new Step();s.number=number;LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(0,dp(10),0,dp(10));parent.addView(r);
@@ -171,7 +172,11 @@ public final class MainActivity extends Activity {
 
  // ── Navigation ───────────────────────────────────────────
  private void navigationCard(LinearLayout column){
-  LinearLayout card=card(column);title(card,"GPS navigation bridge","Google Maps → G3 screen (future: Waze / Komoot / OsmAnd)");
+  LinearLayout card=card(column);
+  LinearLayout trow=new LinearLayout(this); trow.setGravity(Gravity.CENTER_VERTICAL);
+  LinearLayout tcol=vertical(); LinearLayout.LayoutParams tlp2=new LinearLayout.LayoutParams(0,-2,1); trow.addView(tcol,tlp2);
+  tcol.addView(text("GPS navigation bridge",16,TEXT,Typeface.DEFAULT_BOLD)); tcol.addView(text("Google Maps → G3 screen",12.5f,MUTED,null));
+  TextView h=helpButton("Sends Google Maps turn instructions to the scooter display. Start a route in Google Maps, keep this app connected, and enable auto mode."); trow.addView(h,new LinearLayout.LayoutParams(dp(32),dp(32))); card.addView(trow);
   maneuver=new LinearLayout(this);maneuver.setGravity(Gravity.CENTER_VERTICAL);maneuver.setPadding(dp(14),dp(14),dp(16),dp(14));add(card,maneuver,12);
   FrameLayout tile=new FrameLayout(this);tile.setBackground(shape(0x1F808080,16,0));maneuver.addView(tile,new LinearLayout.LayoutParams(dp(64),dp(64)));
   turn=new TurnIcon(this);FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(dp(42),dp(42),Gravity.CENTER);tile.addView(turn,ip);
@@ -196,7 +201,7 @@ public final class MainActivity extends Activity {
 
 
  private void handlebarCard(LinearLayout column){
-  LinearLayout card=card(column);title(card,"Handlebar button (0x4A)","Choose the physical button action");
+  LinearLayout card=collapsibleCard(column,"Handlebar button","Choose the physical button action","Sets what the scooter's handlebar button does (register 0x4A). Changes are written to the scooter while stopped. 'Custom sound' needs an uploaded sound.",false);
   add(card,text("Safe actions (recommended)",14,TEXT,medium()),10);
   add(card,text("Warnings (6) · Boost (7) · Regen (4) · Custom sound (8)",13,MUTED,null),4);
   add(card,text("Experimental features (firmware dependent)",14,TEXT,medium()),12);
@@ -212,7 +217,7 @@ public final class MainActivity extends Activity {
  // ── Ride ─────────────────────────────────────────────
  private TextView speedValue,batteryValue,tempValue,tripValue,rangeValue;
  private void telemetryCard(LinearLayout column){
-  LinearLayout card=card(column);title(card,"Live ride","Battery, speed, temperature, trip (read from scooter)");
+  LinearLayout card=collapsibleCard(column,"Live ride","Battery, speed, temperature, trip","Shows values read from the scooter (VCU registers). Availability depends on model/firmware. This does not change any scooter setting.",false);
   LinearLayout grid=row(card,8);
   speedValue=metric(grid,"Speed","--"); batteryValue=metric(grid,"Battery","--");
   LinearLayout grid2=row(card,8);
@@ -227,7 +232,7 @@ public final class MainActivity extends Activity {
  }
  // ── Settings ────────────────────────────────────────────
  private void settingsCard(LinearLayout column){
-  LinearLayout card=card(column);title(card,"Scooter settings","While stopped only · each value is read back");
+  LinearLayout card=collapsibleCard(column,"Scooter settings","Acceleration / range display","Reads and writes scooter settings while stopped. Each change is read back for confirmation. On some models (e.g. F3) writes are disabled.",false);
   add(card,text("Sport mode acceleration",14,TEXT,medium()),14);LinearLayout r=row(card,8);
   for(int i=1;i<=3;i++){final int level=i;levels[i-1]=button( "Niveau "+i,SECONDARY,()->setting( "Niveau "+level+" writing and reading back…",c->{c.acceleration(level);knownLevel=level;settingsNote= "Niveau "+level+" confirmed by the scooter.";}));cell(r,levels[i-1]);needsConnection.add(levels[i-1]);}
   add(card,text("Range display on screen",14,TEXT,medium()),16);LinearLayout r2=row(card,8);
@@ -530,6 +535,24 @@ public final class MainActivity extends Activity {
  private void divider(LinearLayout parent){View d=new View(this);d.setBackgroundColor(BORDER);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(1));lp.topMargin=dp(16);lp.bottomMargin=dp(14);parent.addView(d,lp);}
  private LinearLayout card(LinearLayout column){LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));c.setBackground(shape(SURFACE,12,BORDER));c.setElevation(0);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(10);column.addView(c,lp);return c;}
  private void title(LinearLayout card,String title,String sub){card.addView(text(title,16,TEXT,Typeface.DEFAULT_BOLD));if(sub!=null)add(card,text(sub,12.5f,MUTED,null),2);}
+ private LinearLayout collapsibleCard(LinearLayout column,String titleStr,String sub,String helpText,boolean openByDefault){
+  LinearLayout c=card(column);
+  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);head.setClickable(true);head.setFocusable(true);
+  LinearLayout texts=vertical();LinearLayout.LayoutParams tlp=new LinearLayout.LayoutParams(0,-2,1);head.addView(texts,tlp);
+  texts.addView(text(titleStr,16,TEXT,Typeface.DEFAULT_BOLD)); if(sub!=null) texts.addView(text(sub,12.5f,MUTED,null));
+  if(helpText!=null){ TextView h=helpButton(helpText); LinearLayout.LayoutParams hlp=new LinearLayout.LayoutParams(dp(32),dp(32)); hlp.leftMargin=dp(8); head.addView(h,hlp); }
+  TextView chev=text(openByDefault?"▲":"▼",12,MUTED,medium()); LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-2,-2); clp.leftMargin=dp(8); head.addView(chev,clp);
+  c.addView(head);
+  LinearLayout body=vertical(); body.setVisibility(openByDefault?View.VISIBLE:View.GONE); c.addView(body);
+  head.setOnClickListener(v->{boolean open=body.getVisibility()!=View.VISIBLE; body.setVisibility(open?View.VISIBLE:View.GONE); chev.setText(open?"▲":"▼");});
+  return body;
+ }
+ private TextView helpButton(String message){
+  TextView b=text("?",13,MUTED,Typeface.DEFAULT_BOLD); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(32)); b.setMinWidth(dp(32));
+  b.setBackground(shape(SURFACE2,16,BORDER)); b.setClickable(true); b.setFocusable(true);
+  b.setOnClickListener(v->new AlertDialog.Builder(this).setMessage(message).setPositiveButton("OK",null).show());
+  return b;
+ }
  private TextView button(String label,int style,Runnable action){TextView b=text(label,14,TEXT,medium());b.setGravity(Gravity.CENTER);b.setMinHeight(dp(44));b.setPadding(dp(12),dp(9),dp(12),dp(9));b.setClickable(true);b.setFocusable(true);b.setOnClickListener(v->action.run());style(b,style);return b;}
  private void style(TextView b,int style){
   Integer current=(Integer)b.getTag();if(current!=null&&current==style)return;b.setTag(style);
