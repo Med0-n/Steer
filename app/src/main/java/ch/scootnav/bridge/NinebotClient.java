@@ -144,16 +144,23 @@ final class NinebotClient {
   /** G3 speed register is 0.1 km/h (25 km/h reads as 250). */
   double speedKmh() { return speedRaw < 0 ? -1 : Math.min(99.9, speedRaw / 10.0); }
   int batteryPercent() { return battery < 0 ? -1 : battery > 100 ? Math.min(100, battery / 10) : battery; }
-  /** Auto-scale range: km, 0.1 km or metres, whichever is plausible for a scooter. */
+  /** Auto-scale range: km, 0.1 km, 0.01 km or metres depending on raw magnitude. */
   double rangeKm() { return scaleMeters(rangeRaw, true); }
   double tripKm() { return scaleMeters(tripRaw, false); }
 
   private static double scaleMeters(int raw, boolean range) {
    if (raw <= 0) return -1;
-   double km = raw >= 1000 ? raw / 1000.0 : raw >= 100 ? raw / 10.0 : raw;
-   double limit = range ? 150 : 10000;
-   if (km > limit) km = raw / 1000.0;
-   return km;
+   double limit = range ? 120 : 100000;
+   // < 1000: most G3 registers use 0.1 km (e.g. 784 = 78.4 km).
+   if (raw < 1000) {
+    double km = raw / 10.0;
+    return km <= limit ? km : raw / 100.0;
+   }
+   // 1000+: try 0.01 km first (e.g. 7840 = 78.4 km), then metres.
+   double km = raw / 100.0;
+   if (km <= limit) return km;
+   km = raw / 1000.0;
+   return km <= limit ? km : raw;
   }
  }
 
