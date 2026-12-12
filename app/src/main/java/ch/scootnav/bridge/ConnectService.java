@@ -199,7 +199,8 @@ public final class ConnectService extends Service {
    }
    if (now >= nextTelemetryAt) {
     try { telemetry = client.telemetry(); telemetryAt = now; } catch (Exception ignored) {}
-    nextTelemetryAt = now + 2500;
+    // Slower when idle to save battery; faster while navigation is active.
+    nextTelemetryAt = now + (armed ? 5000 : 10000);
    }
    boolean active = navigation.active();
    if (manualActive) state = NAVIGATING;

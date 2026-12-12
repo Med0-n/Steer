@@ -62,6 +62,10 @@ final class GoogleMapsAdapter implements MapsAdapter {
    confidence = 1f;
    textDirection = true;
   }
+  // Ninebot has no "straight through roundabout" code; default roundabouts to the
+  // right-hand glyph (code 11). The mirrored left glyph (12) is wrong for FR/EU and
+  // was also triggered by model misclassification on "tout droit au rond-point".
+  if (icon == 12) icon = 11;
 
   boolean immediate = false;
   if (step == null && icon >= 0) { step = 0; immediate = true; } // instruction without a measured distance

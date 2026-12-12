@@ -149,7 +149,7 @@ public final class MainActivity extends Activity {
   root.addView(top);
 
   pill = text("", 12.5f, MUTED, medium());
-  pill.setGravity(Gravity.CENTER_VERTICAL);
+  pill.setGravity(Gravity.CENTER);
   pill.setPadding(dp(14), dp(9), dp(14), dp(9));
   pill.setBackground(shape(SURFACE2, 99, BORDER));
   pill.setClickable(true);
@@ -917,13 +917,15 @@ public final class MainActivity extends Activity {
 
   Btn(int style) {
    root = vertical();
-   root.setGravity(Gravity.CENTER_VERTICAL);
+   root.setGravity(Gravity.CENTER);
    root.setPadding(dp(20), dp(12), dp(20), dp(12));
    root.setClickable(true);
    root.setFocusable(true);
-   title = text("", 18, TEXT, medium());
+   title = text("", 17, TEXT, medium());
+   title.setGravity(Gravity.CENTER);
    root.addView(title);
    sub = text("", 12, MUTED, null);
+   sub.setGravity(Gravity.CENTER);
    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
    lp.topMargin = dp(2);
    root.addView(sub, lp);
