@@ -47,6 +47,11 @@ JAVA_HOME=/path/to/jdk-21 ./gradlew :app:assembleDebug
 Open-source components are used under their respective licenses (MIT/Apache).  
 License notices are included in [`licenses/`](./licenses/).
 
+## Distribution
+
+- GitHub Releases: APK for manual install
+- Play Store: planned (subject to Google Play review)
+
 ## Support
 
 If Steer is useful, you can support development with a donation (link to add).
