@@ -386,7 +386,7 @@ public final class MainActivity extends Activity {
   TextView battery = bigMetric(top, getString(R.string.telem_battery), "—", "%");
   TextView range = bigMetric(top, getString(R.string.telem_range), "—", getString(R.string.unit_km));
 
-  body.addView(divider(), 12);
+  addTo(body, divider(), 12);
 
   TextView temp = detailRow(body, getString(R.string.telem_temp));
   TextView trip = detailRow(body, getString(R.string.telem_total));
