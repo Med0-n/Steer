@@ -5,3 +5,10 @@ local.properties
 *.jks
 *.keystore
 
+
+# Signing / release
+*.jks
+*.keystore
+*.pem
+key.properties
+release/
