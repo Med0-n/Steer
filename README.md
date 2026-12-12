@@ -1,41 +1,53 @@
 # Steer
 
-Application Android indépendante qui affiche les instructions de navigation Google Maps
-sur l'écran d'une trottinette Ninebot MAX G3 / F3 Pro, et lit la télémétrie à bord.
+Steer is an independent Android app for compatible Ninebot scooters (G3 / F3 Pro).  
+It shows turn-by-turn navigation prompts on the scooter display and shows basic ride telemetry on your phone.
 
-**Steer est en lecture seule.** L'app n'écrit aucun réglage véhicule : pas de vitesse,
-pas de région, pas d'accélération, pas de son, pas de firmware. Elle envoie uniquement
-le flux d'affichage de navigation sur l'écran et lit quelques registres de télémétrie.
+> Unofficial third-party app. Not affiliated with or endorsed by Segway, Ninebot, Google, or any map provider.
 
-Application tierce indépendante, non affiliée à Segway-Ninebot.
+## What it does
 
-## Fonctions
+- Reads turn-by-turn navigation notifications from Google Maps (locally on device)
+- Sends navigation prompts to the scooter display over Bluetooth
+- Shows live ride info on phone: speed, battery, estimated range
+- Stores pairing/settings locally on the device
+- Includes pairing key backup/import and a clear first-launch guide
 
-- Connexion Bluetooth à la trottinette (appairage par bouton Power).
-- Navigation Google Maps sur l'écran, avec reconnaissance de la flèche par modèle
-  embarqué (indépendant de la langue de Maps).
-- Reconnexion automatique après une coupure ou une pause.
-- Télémétrie : vitesse, batterie, autonomie, température, trajet.
-- Interface FR / EN / DE / ES / IT, langue système par défaut.
-- Export / import de la clé d'appairage.
+## What it does not do
 
-## Réglages volontairement absents
+- No speed/region/power configuration changes
+- No firmware changes
+- No accounts, no ads, no analytics, no cloud upload
 
-Aucun réglage moteur, vitesse, région, accélération ou son. Ce n'est pas un outil de
-débridage.
+## Requirements
+
+- Android 8.0+ (min SDK 26)
+- Compatible scooter: Ninebot MAX G3 / F3 Pro (BLE)
+- Google Maps installed for navigation
+
+## Pairing note
+
+During the first connection, the scooter may ask for confirmation.  
+When Steer asks, press the scooter **Power** button once.
+
+If you use the official Segway app after pairing with Steer, the scooter may ask to pair again later. To return to Steer: disconnect in the Segway app, open Steer, reconnect, and press Power once if asked.
+
+## Privacy
+
+See [PRIVACY.md](./PRIVACY.md).
 
 ## Build
 
 ```bash
-JAVA_HOME=/path/to/jdk21 ./gradlew :app:assembleDebug
+JAVA_HOME=/path/to/jdk-21 ./gradlew :app:assembleDebug
 ```
 
-## Crédits
+## Credits / licenses
 
-- Approche navigation et protocole d'affichage : [sfw9/g3-connect](https://github.com/sfw9/g3-connect).
-  Ce dépôt amont n'a pas de licence explicite : obtenir l'accord de l'auteur avant
-  toute publication.
-- Classificateur d'icônes et parsing des notifications : OpenDash / KTM-Nav-GEN3 (MIT).
-- Flèches : Material Symbols Rounded (Apache 2.0).
-- TensorFlow Lite (Apache 2.0).
-- Ninebot / Segway sont des marques de leurs propriétaires respectifs.
+Open-source components are used under their respective licenses (MIT/Apache).  
+License notices are included in [`srcbase/licenses/`](./srcbase/licenses/).
+
+## Disclaimer
+
+Trademarks belong to their respective owners.  
+“Segway”, “Ninebot”, and “Google Maps” are used only to describe compatibility.
