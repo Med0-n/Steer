@@ -45,7 +45,7 @@ JAVA_HOME=/path/to/jdk-21 ./gradlew :app:assembleDebug
 ## Credits / licenses
 
 Open-source components are used under their respective licenses (MIT/Apache).  
-License notices are included in [`srcbase/licenses/`](./srcbase/licenses/).
+License notices are included in [`licenses/`](./licenses/).
 
 ## Disclaimer
 
