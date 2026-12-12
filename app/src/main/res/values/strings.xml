@@ -75,7 +75,7 @@
     <string name="adv_dump_copied">Raw Maps notification copied.</string>
     <string name="adv_nothing">Nothing captured yet.</string>
     <string name="about_title">About</string>
-    <string name="about_body">Independent third-party app. Not affiliated with Segway-Ninebot. No speed, region, power, sound or scooter-setting changes. Navigation is display-only. Model credits: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0). Icons: Material Symbols (Apache 2.0).</string>
+    <string name="about_body">Independent app for Ninebot G3 / F3 Pro. Not affiliated with or endorsed by Segway, Ninebot, Google or map providers. Reads scooter telemetry and shows navigation prompts on the display; it does not change scooter settings.</string>
     <string name="onboarding_title">Welcome to Steer</string>
     <string name="onboarding_body">Steer shows Google Maps directions on your scooter display and reads basic telemetry.
 
@@ -157,9 +157,11 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="action_reset">Reset app data</string>
     <string name="reset_confirm">Reset local app data? Pairing key, saved scooter, settings and onboarding will be removed from this phone.</string>
     <string name="reset_done">App data reset. Restarting guide.</string>
-    <string name="about_legal">Trademarks belong to their owners. “Google Maps”, “Segway” and “Ninebot” are used only to describe compatibility.</string>
+    <string name="about_legal">Trademarks belong to their owners. Open-source components are used under MIT/Apache licenses (notices included in the project).</string>
     <string name="status_pairing_press">Press the Power button once on the scooter to confirm pairing.</string>
     <string name="notif_disclosure_title">Notification access</string>
     <string name="notif_disclosure_body">Steer uses Notification access only to read Google Maps turn-by-turn notifications and show them on your scooter display. Notification content is processed on-device and is not uploaded. Open Android settings to allow it?</string>
     <string name="action_open_maps">Open Google Maps</string>
+    <string name="action_privacy">Privacy</string>
+    <string name="privacy_body">Steer does not collect, share, or upload personal data. Bluetooth is used for the scooter connection. Notification access is used only to read Google Maps navigation notifications locally on your device. Pairing key and settings stay on your phone.</string>
 </resources>

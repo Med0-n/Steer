@@ -75,7 +75,7 @@
     <string name="adv_dump_copied">Rohe Maps-Benachrichtigung kopiert.</string>
     <string name="adv_nothing">Noch nichts erfasst.</string>
     <string name="about_title">Über</string>
-    <string name="about_body">Unabhängige Drittanbieter-App. Nicht mit Segway-Ninebot verbunden. Keine Änderungen an Tempo, Region, Leistung, Sound oder Roller-Einstellungen. Navigation ist reine Anzeige. Modell-Credits: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0). Symbole: Material Symbols (Apache 2.0).</string>
+    <string name="about_body">Unabhängige App für Ninebot G3 / F3 Pro. Nicht verbunden mit oder unterstützt von Segway, Ninebot, Google oder Kartenanbietern. Liest Telemetrie und zeigt Navigation auf dem Display; ändert keine Roller-Einstellungen.</string>
     <string name="onboarding_title">Willkommen bei Steer</string>
     <string name="onboarding_body">Steer zeigt Google-Maps-Hinweise auf dem Roller-Display und liest Basis-Telemetrie.
 
@@ -157,9 +157,11 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="action_reset">App-Daten zurücksetzen</string>
     <string name="reset_confirm">Lokale App-Daten zurücksetzen? Pairing-Schlüssel, gespeicherter Roller, Einstellungen und Anleitung werden vom Telefon entfernt.</string>
     <string name="reset_done">App-Daten zurückgesetzt. Anleitung startet neu.</string>
-    <string name="about_legal">Marken gehören ihren jeweiligen Inhabern. „Google Maps“, „Segway“ und „Ninebot“ dienen nur zur Beschreibung der Kompatibilität.</string>
+    <string name="about_legal">Marken gehören ihren jeweiligen Inhabern. Open-Source-Komponenten werden unter MIT/Apache-Lizenzen verwendet (Hinweise im Projekt).</string>
     <string name="status_pairing_press">Drücke einmal die Power-Taste am Roller, um das Pairing zu bestätigen.</string>
     <string name="notif_disclosure_title">Benachrichtigungszugriff</string>
     <string name="notif_disclosure_body">Steer nutzt den Benachrichtigungszugriff nur, um Google-Maps-Navigationshinweise zu lesen und auf dem Roller-Display anzuzeigen. Inhalte werden nur lokal verarbeitet. Android-Einstellungen öffnen?</string>
     <string name="action_open_maps">Google Maps öffnen</string>
+    <string name="action_privacy">Datenschutz</string>
+    <string name="privacy_body">Steer sammelt, teilt oder lädt keine personenbezogenen Daten hoch. Bluetooth wird für die Roller-Verbindung verwendet. Der Benachrichtigungszugriff dient nur zum lokalen Lesen von Google-Maps-Navigation. Schlüssel und Einstellungen bleiben auf deinem Telefon.</string>
 </resources>

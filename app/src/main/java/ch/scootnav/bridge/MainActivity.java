@@ -574,6 +574,10 @@ public final class MainActivity extends Activity {
   body.addView(aboutBtns);
   addCell(aboutBtns, button(getString(R.string.action_guide), TONAL, () -> showGuide(false)));
   addCell(aboutBtns, button(getString(R.string.action_open_maps), TONAL, this::openMaps));
+  LinearLayout aboutBtns1b = new LinearLayout(this);
+  aboutBtns1b.setPadding(0, dp(8), 0, 0);
+  body.addView(aboutBtns1b);
+  addCell(aboutBtns1b, button(getString(R.string.action_privacy), TONAL, this::showPrivacy));
   LinearLayout aboutBtns2 = new LinearLayout(this);
   aboutBtns2.setPadding(0, dp(8), 0, 0);
   body.addView(aboutBtns2);
@@ -847,6 +851,14 @@ public final class MainActivity extends Activity {
    byte[] decoded = Base64.decode(raw, Base64.NO_WRAP);
    return decoded.length == 16 ? decoded : null;
   } catch (Exception e) { return null; }
+ }
+
+ private void showPrivacy() {
+  new AlertDialog.Builder(this)
+   .setTitle(R.string.action_privacy)
+   .setMessage(R.string.privacy_body)
+   .setPositiveButton(R.string.close, null)
+   .show();
  }
 
  private void confirmNotificationAccess() {

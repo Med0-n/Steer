@@ -75,7 +75,7 @@
     <string name="adv_dump_copied">Notification Maps brute copiée.</string>
     <string name="adv_nothing">Rien de capturé pour l\'instant.</string>
     <string name="about_title">À propos</string>
-    <string name="about_body">Application tierce indépendante. Non affiliée à Segway-Ninebot. Aucune modification de vitesse, région, puissance, son ou réglage. La navigation est un affichage passif. Crédits modèles : OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0). Icônes : Material Symbols (Apache 2.0).</string>
+    <string name="about_body">App indépendante pour Ninebot G3 / F3 Pro. Non affiliée ni approuvée par Segway, Ninebot, Google ou les fournisseurs de cartes. Lit la télémétrie et affiche la navigation sur l’écran ; ne modifie aucun réglage de la trottinette.</string>
     <string name="onboarding_title">Bienvenue dans Steer</string>
     <string name="onboarding_body">Steer affiche les instructions Google Maps sur l\'écran de ta trottinette et lit la télémétrie de base.
 
@@ -157,9 +157,11 @@ Autorise le Bluetooth, l\'accès aux notifications et désactive l\'optimisation
     <string name="action_reset">Réinitialiser l’app</string>
     <string name="reset_confirm">Réinitialiser les données locales ? Clé d’appairage, trottinette enregistrée, réglages et guide seront supprimés de ce téléphone.</string>
     <string name="reset_done">Données réinitialisées. Le guide va redémarrer.</string>
-    <string name="about_legal">Les marques appartiennent à leurs propriétaires. “Google Maps”, “Segway” et “Ninebot” sont utilisées uniquement pour décrire la compatibilité.</string>
+    <string name="about_legal">Les marques appartiennent à leurs propriétaires. Des composants open source sont utilisés sous licences MIT/Apache (notices incluses dans le projet).</string>
     <string name="status_pairing_press">Appuie une fois sur le bouton Power de la trottinette pour confirmer l’appairage.</string>
     <string name="notif_disclosure_title">Accès notifications</string>
     <string name="notif_disclosure_body">Steer utilise l’accès notifications uniquement pour lire les instructions Google Maps et les afficher sur l’écran de la trottinette. Le contenu est traité sur l’appareil et n’est pas envoyé. Ouvrir les réglages Android pour autoriser ?</string>
     <string name="action_open_maps">Ouvrir Google Maps</string>
+    <string name="action_privacy">Confidentialité</string>
+    <string name="privacy_body">Steer ne collecte, ne partage et n’envoie aucune donnée personnelle. Le Bluetooth sert à la connexion avec la trottinette. L’accès notifications sert uniquement à lire localement les instructions Google Maps. La clé d’appairage et les réglages restent sur ton téléphone.</string>
 </resources>

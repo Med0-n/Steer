@@ -75,7 +75,7 @@
     <string name="adv_dump_copied">Notificación copiada.</string>
     <string name="adv_nothing">Nada capturado todavía.</string>
     <string name="about_title">Acerca de</string>
-    <string name="about_body">App independiente de terceros. No afiliada a Segway-Ninebot. Sin cambios de velocidad, región, potencia, sonido ni ajustes. La navegación es solo visual. Créditos: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0). Iconos: Material Symbols (Apache 2.0).</string>
+    <string name="about_body">App independiente para Ninebot G3 / F3 Pro. No afiliada ni aprobada por Segway, Ninebot, Google o proveedores de mapas. Lee telemetría y muestra navegación en la pantalla; no cambia ajustes del patinete.</string>
     <string name="onboarding_title">Bienvenido a Steer</string>
     <string name="onboarding_body">Steer muestra las indicaciones de Google Maps en la pantalla del patinete y lee telemetría básica.
 
@@ -157,9 +157,11 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="action_reset">Restablecer app</string>
     <string name="reset_confirm">¿Restablecer datos locales? La clave, el patinete guardado, ajustes y la guía se borrarán de este teléfono.</string>
     <string name="reset_done">Datos restablecidos. Reiniciando guía.</string>
-    <string name="about_legal">Las marcas pertenecen a sus propietarios. “Google Maps”, “Segway” y “Ninebot” se usan solo para describir compatibilidad.</string>
+    <string name="about_legal">Las marcas pertenecen a sus propietarios. Se usan componentes open source bajo licencias MIT/Apache (avisos incluidos en el proyecto).</string>
     <string name="status_pairing_press">Pulsa una vez el botón Power del patinete para confirmar el emparejamiento.</string>
     <string name="notif_disclosure_title">Acceso a notificaciones</string>
     <string name="notif_disclosure_body">Steer usa el acceso a notificaciones solo para leer las indicaciones de Google Maps y mostrarlas en la pantalla del patinete. El contenido se procesa en el dispositivo y no se sube. ¿Abrir ajustes de Android?</string>
     <string name="action_open_maps">Abrir Google Maps</string>
+    <string name="action_privacy">Privacidad</string>
+    <string name="privacy_body">Steer no recopila, comparte ni sube datos personales. Bluetooth se usa para conectar el patinete. El acceso a notificaciones solo lee localmente las indicaciones de Google Maps. La clave y los ajustes permanecen en tu teléfono.</string>
 </resources>
