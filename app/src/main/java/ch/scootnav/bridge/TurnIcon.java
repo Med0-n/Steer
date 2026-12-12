@@ -45,8 +45,8 @@ final class TurnIcon extends View {
    case 7: return R.drawable.ic_maneuver_7;
    case 8: return R.drawable.ic_maneuver_8;
    case 9: return R.drawable.ic_maneuver_9;
-   case 11: return R.drawable.ic_maneuver_11;
-   case 12: return R.drawable.ic_maneuver_11; // mirrored in onDraw
+   case 11: return R.drawable.ic_maneuver_roundabout_straight;
+   case 12: return R.drawable.ic_maneuver_roundabout_straight;
    case 15: return R.drawable.ic_maneuver_15;
    default: return 0; // unknown: draw nothing rather than a misleading arrow
   }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Custom roundabout-straight icon for app preview (TFT uses its own glyph). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="960" android:viewportHeight="960">
+    <group android:translateY="960">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M 650,-560 A 170,170 0 1,0 310,-560 A 170,170 0 1,0 650,-560 Z M 588,-560 A 108,108 0 1,1 372,-560 A 108,108 0 1,1 588,-560 Z M 450,-150 L 450,-390 L 510,-390 L 510,-150 Q 510,-120 480,-120 Q 450,-120 450,-150 Z M 450,-730 L 450,-820 L 381,-751 Q 372,-742 372,-730 T 381,-709 Q 390,-700 402,-700 T 423,-709 L 480,-766 L 537,-709 Q 546,-700 558,-700 T 579,-709 Q 588,-718 588,-730 T 579,-751 L 501,-829 Q 492,-838 480,-838 T 459,-829 L 381,-751 L 423,-709 L 450,-736 L 450,-730 Z"/>
+    </group>
+</vector>
