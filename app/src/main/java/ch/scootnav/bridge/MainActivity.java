@@ -40,6 +40,7 @@ import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -901,56 +902,178 @@ public final class MainActivity extends Activity {
   }
  }
 
- // ── First run ───────────────────────────────────────────────────────────
+ // ── First run / intro ───────────────────────────────────────────────────
 
  private void maybeOnboarding() {
   SharedPreferences p = getSharedPreferences("g3", MODE_PRIVATE);
   if (p.getBoolean("onboarded", false)) return;
-  showGuide(true);
+  showIntro();
  }
 
- private void showGuide(boolean firstLaunch) {
+ private void showIntro() {
   SharedPreferences p = getSharedPreferences("g3", MODE_PRIVATE);
-  LinearLayout body = vertical();
-  body.setPadding(dp(20), dp(8), dp(20), dp(4));
+  final int[] step = {Math.max(0, Math.min(3, p.getInt("intro_step", 0)))};
+  LinearLayout root = vertical();
+  root.setPadding(dp(20), dp(8), dp(20), dp(8));
+  FrameLayout card = new FrameLayout(this);
+  root.addView(card, new LinearLayout.LayoutParams(-1, -2));
+  LinearLayout dots = new LinearLayout(this);
+  dots.setGravity(Gravity.CENTER);
+  LinearLayout.LayoutParams dotsLp = new LinearLayout.LayoutParams(-1, -2);
+  dotsLp.topMargin = dp(14);
+  root.addView(dots, dotsLp);
+  LinearLayout actions = new LinearLayout(this);
+  actions.setGravity(Gravity.CENTER_VERTICAL);
+  LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(-1, -2);
+  actLp.topMargin = dp(14);
+  root.addView(actions, actLp);
+  TextView back = text(getString(R.string.intro_back), 13, MUTED, medium());
+  back.setPadding(dp(8), dp(10), dp(8), dp(10));
+  actions.addView(back, new LinearLayout.LayoutParams(0, -2, 1));
+  TextView next = text(getString(R.string.intro_next), 14, ON_ACCENT, medium());
+  next.setGravity(Gravity.CENTER);
+  next.setPadding(dp(22), dp(12), dp(22), dp(12));
+  next.setBackground(shape(ACCENT, 12, 0));
+  actions.addView(next, new LinearLayout.LayoutParams(-2, -2));
 
-  guideStep(body, "1", getString(R.string.guide_1_title), getString(R.string.guide_1_body));
-  guideStep(body, "2", getString(R.string.guide_2_title), getString(R.string.guide_2_body));
-  guideStep(body, "3", getString(R.string.guide_3_title), getString(R.string.guide_3_body));
-  guideStep(body, "4", getString(R.string.guide_4_title), getString(R.string.guide_4_body));
-  guideStep(body, "!", getString(R.string.guide_warn_title), getString(R.string.guide_warn_body));
+  AlertDialog dialog = new AlertDialog.Builder(this)
+   .setView(wrapScroll(root))
+   .setCancelable(false)
+   .create();
 
-  AlertDialog.Builder b = new AlertDialog.Builder(this)
-   .setTitle(R.string.onboarding_title)
-   .setView(wrapScroll(body))
-   .setPositiveButton(R.string.got_it, (d, w) -> p.edit().putBoolean("onboarded", true).apply());
-  if (firstLaunch) {
-   b.setNeutralButton(R.string.setup_title, (d, w) -> {
-    p.edit().putBoolean("onboarded", true).apply();
-    showSettings();
-   });
-   b.setCancelable(false);
-  } else {
-   b.setNegativeButton(R.string.close, null);
-  }
-  b.show();
+  final Runnable[] refresh = new Runnable[1];
+  refresh[0] = () -> {
+   card.removeAllViews();
+   dots.removeAllViews();
+   int total = 4;
+   for (int i = 0; i < total; i++) {
+    View dot = new View(this);
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(i == step[0] ? 18 : 7), dp(7));
+    lp.leftMargin = dp(3); lp.rightMargin = dp(3);
+    dot.setBackground(shape(i == step[0] ? ACCENT : BORDER, 9, 0));
+    dots.addView(dot, lp);
+   }
+   back.setVisibility(step[0] == 0 ? View.INVISIBLE : View.VISIBLE);
+   next.setText(step[0] == 0 ? R.string.intro_next
+    : step[0] == 1 ? R.string.intro_next
+    : step[0] == 2 ? R.string.intro_accept
+    : R.string.intro_start);
+   View page;
+   if (step[0] == 0) page = introLanguage(p, dialog);
+   else if (step[0] == 1) page = introWelcome();
+   else if (step[0] == 2) page = introTerms();
+   else page = introHow();
+   page.setAlpha(0f);
+   page.setTranslationX(dp(10));
+   card.addView(page);
+   page.animate().alpha(1f).translationX(0).setDuration(180).start();
+  };
+
+  back.setOnClickListener(v -> { if (step[0] > 0) { step[0]--; refresh[0].run(); } });
+  next.setOnClickListener(v -> {
+   if (step[0] < 3) { step[0]++; refresh[0].run(); return; }
+   p.edit().putBoolean("onboarded", true).remove("intro_step").apply();
+   dialog.dismiss();
+   render();
+  });
+
+  refresh[0].run();
+  dialog.show();
  }
 
- private void guideStep(LinearLayout parent, String badge, String title, String body) {
+ private View introLanguage(SharedPreferences p, AlertDialog dialog) {
+  LinearLayout page = vertical();
+  page.addView(text(getString(R.string.intro_choose_lang), 26, TEXT, Typeface.DEFAULT_BOLD));
+  addTo(page, text(getString(R.string.intro_choose_lang_sub), 13.5f, MUTED, null), 8);
+  LinearLayout list = vertical();
+  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+  lp.topMargin = dp(18);
+  page.addView(list, lp);
+  String[][] langs = {{"system", getString(R.string.lang_system)}, {"fr","Français"}, {"en","English"}, {"de","Deutsch"}, {"es","Español"}, {"it","Italiano"}};
+  final String[] current = {p.getString("lang", "system")};
+  for (String[] lang : langs) {
+   TextView row = text(lang[1], 15, TEXT, medium());
+   row.setPadding(dp(16), dp(14), dp(16), dp(14));
+   boolean selected = lang[0].equals(current[0]);
+   row.setBackground(shape(selected ? ACCENT_SOFT : SURFACE2, 12, selected ? ACCENT : BORDER));
+   row.setTextColor(selected ? ACCENT : TEXT);
+   LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2);
+   rlp.bottomMargin = dp(8);
+   list.addView(row, rlp);
+   row.setOnClickListener(v -> {
+    p.edit().putString("lang", lang[0]).putInt("intro_step", 1).apply();
+    dialog.dismiss();
+    recreate();
+   });
+  }
+  return page;
+ }
+
+ private View introWelcome() {
+  LinearLayout page = vertical();
+  page.setGravity(Gravity.CENTER_HORIZONTAL);
+  TextView logo = text("S", 34, ON_ACCENT, Typeface.DEFAULT_BOLD);
+  logo.setGravity(Gravity.CENTER);
+  logo.setBackground(shape(ACCENT, 24, 0));
+  page.addView(logo, new LinearLayout.LayoutParams(dp(84), dp(84)));
+  addTo(page, text(getString(R.string.intro_welcome_title), 28, TEXT, Typeface.DEFAULT_BOLD), 18);
+  TextView body = text(getString(R.string.intro_welcome_body), 15, MUTED, null);
+  body.setGravity(Gravity.CENTER);
+  addTo(page, body, 10);
+  return page;
+ }
+
+ private View introTerms() {
+  LinearLayout page = vertical();
+  page.addView(text(getString(R.string.intro_terms_title), 24, TEXT, Typeface.DEFAULT_BOLD));
+  addTo(page, text(getString(R.string.intro_terms_body), 13.5f, MUTED, null), 14);
+  return page;
+ }
+
+ private View introHow() {
+  LinearLayout page = vertical();
+  page.addView(text(getString(R.string.intro_how_title), 24, TEXT, Typeface.DEFAULT_BOLD));
+  addTo(page, howCard("1", getString(R.string.guide_1_title), getString(R.string.intro_how_1)), 16);
+  addTo(page, howCard("2", getString(R.string.guide_2_title), getString(R.string.intro_how_2)), 10);
+  addTo(page, howCard("3", getString(R.string.guide_3_title), getString(R.string.intro_how_3)), 10);
+  return page;
+ }
+
+ private View howCard(String n, String title, String body) {
   LinearLayout row = new LinearLayout(this);
-  row.setPadding(0, dp(10), 0, dp(10));
+  row.setPadding(dp(14), dp(14), dp(14), dp(14));
+  row.setBackground(shape(SURFACE2, 14, BORDER));
   row.setGravity(Gravity.TOP);
-  parent.addView(row);
-  TextView n = text(badge, 13, ON_ACCENT, medium());
-  n.setGravity(Gravity.CENTER);
-  n.setBackground(shape(ACCENT, 10, 0));
-  row.addView(n, new LinearLayout.LayoutParams(dp(28), dp(28)));
+  TextView badge = text(n, 13, ON_ACCENT, medium());
+  badge.setGravity(Gravity.CENTER);
+  badge.setBackground(shape(ACCENT, 10, 0));
+  row.addView(badge, new LinearLayout.LayoutParams(dp(28), dp(28)));
   LinearLayout texts = vertical();
   LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
   lp.leftMargin = dp(12);
   row.addView(texts, lp);
   texts.addView(text(title, 14, TEXT, medium()));
   texts.addView(text(body, 12.5f, MUTED, null));
+  return row;
+ }
+
+ private void showGuide(boolean firstLaunch) {
+  // Keep settings "Guide" simple and non-blocking.
+  showIntroGuideDialog();
+ }
+
+ private void showIntroGuideDialog() {
+  LinearLayout body = vertical();
+  body.setPadding(dp(20), dp(8), dp(20), dp(4));
+  body.addView(text(getString(R.string.intro_how_title), 22, TEXT, Typeface.DEFAULT_BOLD));
+  addTo(body, howCard("1", getString(R.string.guide_1_title), getString(R.string.intro_how_1)), 16);
+  addTo(body, howCard("2", getString(R.string.guide_2_title), getString(R.string.intro_how_2)), 10);
+  addTo(body, howCard("3", getString(R.string.guide_3_title), getString(R.string.intro_how_3)), 10);
+  addTo(body, howCard("!", getString(R.string.guide_warn_title), getString(R.string.guide_warn_body)), 10);
+  new AlertDialog.Builder(this)
+   .setView(wrapScroll(body))
+   .setPositiveButton(R.string.close, null)
+   .show();
  }
 
  // ── Connectivity helpers ────────────────────────────────────────────────

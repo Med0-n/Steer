@@ -164,4 +164,18 @@ Autorise le Bluetooth, l\'accès aux notifications et désactive l\'optimisation
     <string name="action_open_maps">Ouvrir Google Maps</string>
     <string name="action_privacy">Confidentialité</string>
     <string name="privacy_body">Steer ne collecte, ne partage et n’envoie aucune donnée personnelle. Le Bluetooth sert à la connexion avec la trottinette. L’accès notifications sert uniquement à lire localement les instructions Google Maps. La clé d’appairage et les réglages restent sur ton téléphone.</string>
+    <string name="intro_choose_lang">Choisis ta langue</string>
+    <string name="intro_choose_lang_sub">Tu pourras la changer plus tard dans Réglages.</string>
+    <string name="intro_welcome_title">Bienvenue dans Steer</string>
+    <string name="intro_welcome_body">La navigation pas à pas sur l’écran de ta Ninebot, avec les infos utiles pendant la route.</string>
+    <string name="intro_terms_title">Avant de commencer</string>
+    <string name="intro_terms_body">Steer est une application tierce indépendante. Elle n’est pas affiliée ni approuvée par Segway, Ninebot, Google ou un fournisseur de cartes.\n\nSteer lit la télémétrie et envoie les instructions de navigation sur l’écran. Elle ne modifie aucun réglage de la trottinette (vitesse, région, puissance).\n\nUtilise l’app de façon responsable et reste attentif à la route.</string>
+    <string name="intro_accept">Je comprends</string>
+    <string name="intro_how_title">Comment ça marche</string>
+    <string name="intro_how_1">Autorise le Bluetooth et l’accès aux notifications (pour Google Maps).</string>
+    <string name="intro_how_2">Connecte ta trottinette. Quand Steer le demande, appuie une fois sur le bouton Power pour confirmer l’appairage.</string>
+    <string name="intro_how_3">Lance un itinéraire dans Google Maps, puis appuie sur Activer le GPS dans Steer.</string>
+    <string name="intro_next">Continuer</string>
+    <string name="intro_back">Retour</string>
+    <string name="intro_start">C’est parti</string>
 </resources>

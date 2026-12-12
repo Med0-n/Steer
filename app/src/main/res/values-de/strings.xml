@@ -164,4 +164,18 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="action_open_maps">Google Maps öffnen</string>
     <string name="action_privacy">Datenschutz</string>
     <string name="privacy_body">Steer sammelt, teilt oder lädt keine personenbezogenen Daten hoch. Bluetooth wird für die Roller-Verbindung verwendet. Der Benachrichtigungszugriff dient nur zum lokalen Lesen von Google-Maps-Navigation. Schlüssel und Einstellungen bleiben auf deinem Telefon.</string>
+    <string name="intro_choose_lang">Sprache wählen</string>
+    <string name="intro_choose_lang_sub">Du kannst sie später in den Einstellungen ändern.</string>
+    <string name="intro_welcome_title">Willkommen bei Steer</string>
+    <string name="intro_welcome_body">Abbiegehinweise auf deinem Ninebot-Display – mit den wichtigsten Fahrinfos.</string>
+    <string name="intro_terms_title">Bevor du startest</string>
+    <string name="intro_terms_body">Steer ist eine unabhängige Drittanbieter-App. Sie ist nicht mit Segway, Ninebot, Google oder Kartenanbietern verbunden oder von ihnen genehmigt.\n\nSteer liest Telemetrie und sendet Navigationshinweise an das Display. Es ändert keine Roller-Einstellungen (Geschwindigkeit, Region, Leistung).\n\nNutze die App verantwortungsvoll und achte auf den Verkehr.</string>
+    <string name="intro_accept">Ich verstehe</string>
+    <string name="intro_how_title">So funktioniert’s</string>
+    <string name="intro_how_1">Erlaube Bluetooth und Benachrichtigungszugriff (für Google Maps).</string>
+    <string name="intro_how_2">Verbinde deinen Roller. Wenn gefragt, drücke einmal die Power-Taste zur Bestätigung.</string>
+    <string name="intro_how_3">Starte eine Route in Google Maps und tippe dann in Steer auf GPS starten.</string>
+    <string name="intro_next">Weiter</string>
+    <string name="intro_back">Zurück</string>
+    <string name="intro_start">Los geht’s</string>
 </resources>

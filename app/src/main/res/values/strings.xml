@@ -164,4 +164,18 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="action_open_maps">Open Google Maps</string>
     <string name="action_privacy">Privacy</string>
     <string name="privacy_body">Steer does not collect, share, or upload personal data. Bluetooth is used for the scooter connection. Notification access is used only to read Google Maps navigation notifications locally on your device. Pairing key and settings stay on your phone.</string>
+    <string name="intro_choose_lang">Choose your language</string>
+    <string name="intro_choose_lang_sub">You can change it later in Settings.</string>
+    <string name="intro_welcome_title">Welcome to Steer</string>
+    <string name="intro_welcome_body">Turn-by-turn navigation on your Ninebot display, with the ride info you actually need.</string>
+    <string name="intro_terms_title">Before you start</string>
+    <string name="intro_terms_body">Steer is an independent third-party app. It is not affiliated with or endorsed by Segway, Ninebot, Google, or any map provider.\n\nSteer reads scooter telemetry and sends navigation prompts to the display. It does not change scooter settings (speed, region, power).\n\nUse it responsibly and keep your attention on the road.</string>
+    <string name="intro_accept">I understand</string>
+    <string name="intro_how_title">How it works</string>
+    <string name="intro_how_1">Allow Bluetooth and notification access (for Google Maps).</string>
+    <string name="intro_how_2">Connect your scooter. When asked, press the scooter Power button once to confirm pairing.</string>
+    <string name="intro_how_3">Start a route in Google Maps, then tap Start GPS in Steer.</string>
+    <string name="intro_next">Continue</string>
+    <string name="intro_back">Back</string>
+    <string name="intro_start">Let’s go</string>
 </resources>

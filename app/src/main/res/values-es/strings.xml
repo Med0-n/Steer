@@ -164,4 +164,18 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="action_open_maps">Abrir Google Maps</string>
     <string name="action_privacy">Privacidad</string>
     <string name="privacy_body">Steer no recopila, comparte ni sube datos personales. Bluetooth se usa para conectar el patinete. El acceso a notificaciones solo lee localmente las indicaciones de Google Maps. La clave y los ajustes permanecen en tu teléfono.</string>
+    <string name="intro_choose_lang">Elige tu idioma</string>
+    <string name="intro_choose_lang_sub">Puedes cambiarlo más tarde en Ajustes.</string>
+    <string name="intro_welcome_title">Bienvenido a Steer</string>
+    <string name="intro_welcome_body">Navegación paso a paso en la pantalla de tu Ninebot, con la info útil del viaje.</string>
+    <string name="intro_terms_title">Antes de empezar</string>
+    <string name="intro_terms_body">Steer es una app independiente de terceros. No está afiliada ni aprobada por Segway, Ninebot, Google ni proveedores de mapas.\n\nSteer lee la telemetría y envía indicaciones al display. No cambia ajustes del patinete (velocidad, región, potencia).\n\nÚsala con responsabilidad y presta atención a la carretera.</string>
+    <string name="intro_accept">Entiendo</string>
+    <string name="intro_how_title">Cómo funciona</string>
+    <string name="intro_how_1">Permite Bluetooth y acceso a notificaciones (para Google Maps).</string>
+    <string name="intro_how_2">Conecta tu patinete. Cuando se pida, pulsa una vez el botón Power para confirmar.</string>
+    <string name="intro_how_3">Inicia una ruta en Google Maps y pulsa Iniciar GPS en Steer.</string>
+    <string name="intro_next">Continuar</string>
+    <string name="intro_back">Atrás</string>
+    <string name="intro_start">Empezar</string>
 </resources>

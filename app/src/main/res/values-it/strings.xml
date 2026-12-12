@@ -164,4 +164,18 @@ Consenti Bluetooth, accesso notifiche e disattiva l\'ottimizzazione batteria.</s
     <string name="action_open_maps">Apri Google Maps</string>
     <string name="action_privacy">Privacy</string>
     <string name="privacy_body">Steer non raccoglie, condivide né carica dati personali. Il Bluetooth serve per la connessione al monopattino. L’accesso notifiche serve solo a leggere localmente le indicazioni di Google Maps. Chiave e impostazioni restano sul telefono.</string>
+    <string name="intro_choose_lang">Scegli la lingua</string>
+    <string name="intro_choose_lang_sub">Puoi cambiarla più tardi nelle Impostazioni.</string>
+    <string name="intro_welcome_title">Benvenuto in Steer</string>
+    <string name="intro_welcome_body">Navigazione passo-passo sul display del tuo Ninebot, con le info utili durante la guida.</string>
+    <string name="intro_terms_title">Prima di iniziare</string>
+    <string name="intro_terms_body">Steer è un’app indipendente di terze parti. Non è affiliata né approvata da Segway, Ninebot, Google o fornitori di mappe.\n\nSteer legge la telemetria e invia le indicazioni al display. Non modifica impostazioni del monopattino (velocità, regione, potenza).\n\nUsala in modo responsabile e presta attenzione alla strada.</string>
+    <string name="intro_accept">Ho capito</string>
+    <string name="intro_how_title">Come funziona</string>
+    <string name="intro_how_1">Consenti Bluetooth e accesso alle notifiche (per Google Maps).</string>
+    <string name="intro_how_2">Connetti il monopattino. Quando richiesto, premi una volta il tasto Power per confermare.</string>
+    <string name="intro_how_3">Avvia un percorso in Google Maps, poi tocca Avvia GPS in Steer.</string>
+    <string name="intro_next">Continua</string>
+    <string name="intro_back">Indietro</string>
+    <string name="intro_start">Iniziamo</string>
 </resources>
