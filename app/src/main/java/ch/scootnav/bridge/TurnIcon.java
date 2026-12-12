@@ -54,11 +54,15 @@ final class TurnIcon extends View {
   if (glyph == null) return;
   int size = Math.min(getWidth(), getHeight());
   if (size <= 0) return;
-  int left = (getWidth() - size) / 2, top = (getHeight() - size) / 2;
-  glyph.setBounds(left, top, left + size, top + size);
+  // Inset keeps arrow tips from touching the view edge (was clipped at top).
+  int inset = Math.round(size * 0.10f);
+  int draw = size - inset * 2;
+  int left = (getWidth() - draw) / 2;
+  int top = (getHeight() - draw) / 2;
+  glyph.setBounds(left, top, left + draw, top + draw);
   if (mirror) {
    c.save();
-   c.scale(-1, 1, left + size / 2f, top + size / 2f);
+   c.scale(-1, 1, left + draw / 2f, top + draw / 2f);
    glyph.draw(c);
    c.restore();
   } else {

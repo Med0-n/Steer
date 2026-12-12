@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols Rounded (Apache 2.0), generated from straight.svg -->
+<!-- Material Symbols Rounded arrow (Apache 2.0), from straight.svg -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="72dp" android:height="72dp"
+    android:width="24dp" android:height="24dp"
     android:viewportWidth="960" android:viewportHeight="960">
     <group android:translateY="960">
-        <group android:pivotX="480" android:pivotY="480" android:scaleX="1.14" android:scaleY="1.14">
-            <path android:fillColor="#FFFFFFFF" android:pathData="m450-726-69 69q-9 9-21 9t-21-9q-9-9-9-21t9-21l120-120q9-9 21-9t21 9l120 120q9 9 9 21t-9 21q-9 9-21 9t-21-9l-69-69v576q0 13-8.5 21.5T480-120q-13 0-21.5-8.5T450-150v-576Z"/>
-        </group>
+        <path android:fillColor="#FFFFFFFF" android:pathData="m450-726-69 69q-9 9-21 9t-21-9q-9-9-9-21t9-21l120-120q9-9 21-9t21 9l120 120q9 9 9 21t-9 21q-9 9-21 9t-21-9l-69-69v576q0 13-8.5 21.5T480-120q-13 0-21.5-8.5T450-150v-576Z"/>
     </group>
 </vector>

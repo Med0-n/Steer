@@ -175,7 +175,7 @@ final class GoogleMapsAdapter implements MapsAdapter {
   if (instruction == null || instruction.isEmpty()) return null;
   String t = stripAfterRoadConnector(instruction).toLowerCase(Locale.ROOT);
   if (t.matches(".*\\b(?:arrive|arrived|arriv[ée]|angekommen|llegado|arrivato|stigao|cilj)\\b.*")) return 15;
-  if (matches(t, "roundabout|rotary|rond-point|carrefour giratoire|kreisverkehr|rotonda|glorieta|kružni tok|rotonde")) return 11;
+  if (matches(t, "roundabout|rotary|rond[ -]point|carrefour giratoire|kreisverkehr|rotonda|glorieta|kružni tok|rotonde")) return 11;
   if (matches(t, "u-turn|u turn|uturn|demi-tour|wenden|cambio de sentido|inversione|polukružno|keer om")) return 8;
   boolean left = matches(t, LEFT);
   boolean right = matches(t, RIGHT);

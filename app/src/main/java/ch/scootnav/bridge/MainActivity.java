@@ -178,24 +178,30 @@ public final class MainActivity extends Activity {
   hero.addView(heroEyebrow);
 
   heroArrow = new TurnIcon(this);
-  LinearLayout.LayoutParams arrowLp = new LinearLayout.LayoutParams(dp(136), dp(136));
-  arrowLp.topMargin = dp(14);
+  LinearLayout.LayoutParams arrowLp = new LinearLayout.LayoutParams(dp(124), dp(124));
+  arrowLp.topMargin = dp(10);
   hero.addView(heroArrow, arrowLp);
 
-  heroDistance = text("", 60, TEXT, Typeface.DEFAULT_BOLD);
+  heroDistance = text("", 48, TEXT, Typeface.DEFAULT_BOLD);
   heroDistance.setGravity(Gravity.CENTER);
   heroDistance.setIncludeFontPadding(false);
+  heroDistance.setMaxLines(1);
+  heroDistance.setAutoSizeTextTypeUniformWithConfiguration(28, 48, 1, TypedValue.COMPLEX_UNIT_SP);
   hero.addView(heroDistance);
 
-  heroRoad = text("", 18, TEXT, medium());
+  heroRoad = text("", 16, TEXT, medium());
   heroRoad.setGravity(Gravity.CENTER);
   heroRoad.setMaxLines(2);
+  heroRoad.setEllipsize(android.text.TextUtils.TruncateAt.END);
+  heroRoad.setAutoSizeTextTypeUniformWithConfiguration(13, 16, 1, TypedValue.COMPLEX_UNIT_SP);
   LinearLayout.LayoutParams roadLp = new LinearLayout.LayoutParams(-1, -2);
   roadLp.topMargin = dp(8);
   hero.addView(heroRoad, roadLp);
 
-  heroMeta = text("", 13, MUTED, null);
+  heroMeta = text("", 12, MUTED, null);
   heroMeta.setGravity(Gravity.CENTER);
+  heroMeta.setMaxLines(2);
+  heroMeta.setEllipsize(android.text.TextUtils.TruncateAt.END);
   LinearLayout.LayoutParams metaLp = new LinearLayout.LayoutParams(-1, -2);
   metaLp.topMargin = dp(8);
   hero.addView(heroMeta, metaLp);
