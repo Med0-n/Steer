@@ -263,7 +263,7 @@ public final class MainActivity extends Activity {
    pill.setTextColor(ACCENT);
    pill.setBackground(shape(ACCENT_SOFT, 99, 0));
   } else if (state == ConnectService.PAIRING) {
-   pill.setText(R.string.status_pairing);
+   pill.setText(R.string.status_pairing_press);
    pill.setTextColor(WARN);
    pill.setBackground(shape(WARN_SOFT, 99, 0));
   } else if (state == ConnectService.CONNECTING || retrying) {
@@ -282,10 +282,15 @@ public final class MainActivity extends Activity {
 
   // Big glove-friendly GPS button.
   if (!connected) {
-   String title = state == ConnectService.CONNECTING || retrying ? getString(R.string.status_connecting)
-    : hasLast() ? getString(R.string.action_reconnect) : getString(R.string.action_connect);
-   gpsButton.set(title, getString(R.string.action_connect_sub));
-   gpsButton.style(state == ConnectService.CONNECTING || retrying ? TONAL : PRIMARY);
+   if (state == ConnectService.PAIRING) {
+    gpsButton.set(getString(R.string.status_pairing), getString(R.string.status_pairing_press));
+    gpsButton.style(TONAL);
+   } else {
+    String title = state == ConnectService.CONNECTING || retrying ? getString(R.string.status_connecting)
+     : hasLast() ? getString(R.string.action_reconnect) : getString(R.string.action_connect);
+    gpsButton.set(title, getString(R.string.action_connect_sub));
+    gpsButton.style(state == ConnectService.CONNECTING || retrying ? TONAL : PRIMARY);
+   }
   } else if (ConnectService.armed) {
    gpsButton.set(getString(R.string.action_pause),
     ConnectService.state == ConnectService.NAVIGATING ? getString(R.string.gps_live_sub) : getString(R.string.gps_waiting_sub));
@@ -563,6 +568,13 @@ public final class MainActivity extends Activity {
   addTo(body, text(getString(R.string.about_version), 13, TEXT, medium()), 0);
   addTo(body, text(getString(R.string.about_disclaimer), 12.5f, TEXT, null), 6);
   addTo(body, text(getString(R.string.about_body), 12, MUTED, null), 8);
+  addTo(body, text(getString(R.string.about_legal), 11.5f, MUTED, null), 8);
+
+  LinearLayout aboutBtns = new LinearLayout(this);
+  aboutBtns.setPadding(0, dp(10), 0, 0);
+  body.addView(aboutBtns);
+  addCell(aboutBtns, button(getString(R.string.action_guide), TONAL, () -> showGuide(false)));
+  addCell(aboutBtns, button(getString(R.string.action_reset), OUTLINE_DANGER, this::confirmReset));
 
   AlertDialog dialog = new AlertDialog.Builder(this)
    .setTitle(R.string.settings)
@@ -834,21 +846,77 @@ public final class MainActivity extends Activity {
   } catch (Exception e) { return null; }
  }
 
+ private void confirmReset() {
+  new AlertDialog.Builder(this)
+   .setTitle(R.string.action_reset)
+   .setMessage(R.string.reset_confirm)
+   .setPositiveButton(R.string.action_reset, (d, w) -> resetApp())
+   .setNegativeButton(R.string.cancel, null)
+   .show();
+ }
+
+ private void resetApp() {
+  try {
+   getSharedPreferences("g3", MODE_PRIVATE).edit().clear().apply();
+   ConnectService service = ConnectService.instance;
+   if (service != null) service.disconnect();
+   toast(getString(R.string.reset_done));
+   recreate();
+  } catch (Exception e) {
+   notice(ConnectService.message(e));
+  }
+ }
+
  // ── First run ───────────────────────────────────────────────────────────
 
  private void maybeOnboarding() {
   SharedPreferences p = getSharedPreferences("g3", MODE_PRIVATE);
   if (p.getBoolean("onboarded", false)) return;
-  AlertDialog dialog = new AlertDialog.Builder(this)
+  showGuide(true);
+ }
+
+ private void showGuide(boolean firstLaunch) {
+  SharedPreferences p = getSharedPreferences("g3", MODE_PRIVATE);
+  LinearLayout body = vertical();
+  body.setPadding(dp(20), dp(8), dp(20), dp(4));
+
+  guideStep(body, "1", getString(R.string.guide_1_title), getString(R.string.guide_1_body));
+  guideStep(body, "2", getString(R.string.guide_2_title), getString(R.string.guide_2_body));
+  guideStep(body, "3", getString(R.string.guide_3_title), getString(R.string.guide_3_body));
+  guideStep(body, "4", getString(R.string.guide_4_title), getString(R.string.guide_4_body));
+  guideStep(body, "!", getString(R.string.guide_warn_title), getString(R.string.guide_warn_body));
+
+  AlertDialog.Builder b = new AlertDialog.Builder(this)
    .setTitle(R.string.onboarding_title)
-   .setMessage(R.string.onboarding_body)
-   .setPositiveButton(R.string.got_it, (d, w) -> p.edit().putBoolean("onboarded", true).apply())
-   .setNeutralButton(R.string.setup_title, (d, w) -> {
+   .setView(wrapScroll(body))
+   .setPositiveButton(R.string.got_it, (d, w) -> p.edit().putBoolean("onboarded", true).apply());
+  if (firstLaunch) {
+   b.setNeutralButton(R.string.setup_title, (d, w) -> {
     p.edit().putBoolean("onboarded", true).apply();
     showSettings();
-   })
-   .setCancelable(false).create();
-  dialog.show();
+   });
+   b.setCancelable(false);
+  } else {
+   b.setNegativeButton(R.string.close, null);
+  }
+  b.show();
+ }
+
+ private void guideStep(LinearLayout parent, String badge, String title, String body) {
+  LinearLayout row = new LinearLayout(this);
+  row.setPadding(0, dp(10), 0, dp(10));
+  row.setGravity(Gravity.TOP);
+  parent.addView(row);
+  TextView n = text(badge, 13, ON_ACCENT, medium());
+  n.setGravity(Gravity.CENTER);
+  n.setBackground(shape(ACCENT, 10, 0));
+  row.addView(n, new LinearLayout.LayoutParams(dp(28), dp(28)));
+  LinearLayout texts = vertical();
+  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+  lp.leftMargin = dp(12);
+  row.addView(texts, lp);
+  texts.addView(text(title, 14, TEXT, medium()));
+  texts.addView(text(body, 12.5f, MUTED, null));
  }
 
  // ── Connectivity helpers ────────────────────────────────────────────────

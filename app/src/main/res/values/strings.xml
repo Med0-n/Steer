@@ -143,4 +143,20 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="adv_hide">Hide diagnostics</string>
     <string name="gps_off_state">GPS off</string>
     <string name="range_sub">Range · %1$s</string>
+    <string name="guide_1_title">Enable permissions</string>
+    <string name="guide_1_body">Allow Bluetooth (nearby devices), notification access for Google Maps, and location if Android asks for it. Disable battery optimization for Steer so the connection stays alive.</string>
+    <string name="guide_2_title">Connect the scooter</string>
+    <string name="guide_2_body">Tap Connect and select your scooter. During the first pairing, the scooter will wait for confirmation: press the Power button once on the scooter when Steer asks for it.</string>
+    <string name="guide_3_title">Start navigation</string>
+    <string name="guide_3_body">Start a route in Google Maps, then tap “Start GPS”. Steer reads the Maps notification and sends the turn arrow to the scooter display. Keep Maps navigation active.</string>
+    <string name="guide_4_title">Using the official app again</string>
+    <string name="guide_4_body">Pairing creates a key on the scooter. If you open the official Segway app later, it may ask to pair again. To come back to Steer: disconnect in the Segway app, open Steer, connect, and press the Power button once if asked. You can export/import the key in Settings.</string>
+    <string name="guide_warn_title">Independent app</string>
+    <string name="guide_warn_body">Steer is an unofficial third-party app, not affiliated with Segway, Ninebot, Google, HERE or any map provider. It only reads telemetry and sends navigation display packets. No speed/region/power settings are changed.</string>
+    <string name="action_guide">Guide</string>
+    <string name="action_reset">Reset app data</string>
+    <string name="reset_confirm">Reset local app data? Pairing key, saved scooter, settings and onboarding will be removed from this phone.</string>
+    <string name="reset_done">App data reset. Restarting guide.</string>
+    <string name="about_legal">Trademarks belong to their owners. “Google Maps”, “Segway” and “Ninebot” are used only to describe compatibility.</string>
+    <string name="status_pairing_press">Press the Power button once on the scooter to confirm pairing.</string>
 </resources>

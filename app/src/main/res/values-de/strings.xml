@@ -143,4 +143,20 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="adv_hide">Diagnose ausblenden</string>
     <string name="gps_off_state">GPS aus</string>
     <string name="range_sub">Reichweite · %1$s</string>
+    <string name="guide_1_title">Berechtigungen aktivieren</string>
+    <string name="guide_1_body">Erlaube Bluetooth (Geräte in der Nähe), Benachrichtigungszugriff für Google Maps und Standort, falls Android danach fragt. Deaktiviere die Akku-Optimierung für Steer.</string>
+    <string name="guide_2_title">Roller verbinden</string>
+    <string name="guide_2_body">Tippe auf Verbinden und wähle deinen Roller. Beim ersten Pairing wartet der Roller auf Bestätigung: Drücke einmal die Power-Taste am Roller, wenn Steer dich dazu auffordert.</string>
+    <string name="guide_3_title">Navigation starten</string>
+    <string name="guide_3_body">Starte eine Route in Google Maps und tippe dann auf „GPS starten“. Steer liest die Maps-Benachrichtigung und sendet den Pfeil ans Roller-Display.</string>
+    <string name="guide_4_title">Zurück zur offiziellen App</string>
+    <string name="guide_4_body">Beim Pairing wird ein Schlüssel auf dem Roller erstellt. Wenn du später die offizielle Segway-App öffnest, kann sie erneut koppeln wollen. Für Steer: in Segway trennen, Steer öffnen, verbinden und bei Bedarf einmal Power drücken. Schlüssel kannst du in den Einstellungen exportieren/importieren.</string>
+    <string name="guide_warn_title">Unabhängige App</string>
+    <string name="guide_warn_body">Steer ist eine inoffizielle Drittanbieter-App, nicht verbunden mit Segway, Ninebot, Google, HERE oder Kartenanbietern. Sie liest nur Telemetrie und sendet Navigationsanzeige. Keine Geschwindigkeits-/Regions-/Power-Einstellungen werden geändert.</string>
+    <string name="action_guide">Anleitung</string>
+    <string name="action_reset">App-Daten zurücksetzen</string>
+    <string name="reset_confirm">Lokale App-Daten zurücksetzen? Pairing-Schlüssel, gespeicherter Roller, Einstellungen und Anleitung werden vom Telefon entfernt.</string>
+    <string name="reset_done">App-Daten zurückgesetzt. Anleitung startet neu.</string>
+    <string name="about_legal">Marken gehören ihren jeweiligen Inhabern. „Google Maps“, „Segway“ und „Ninebot“ dienen nur zur Beschreibung der Kompatibilität.</string>
+    <string name="status_pairing_press">Drücke einmal die Power-Taste am Roller, um das Pairing zu bestätigen.</string>
 </resources>

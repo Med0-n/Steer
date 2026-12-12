@@ -143,4 +143,20 @@ Autorise le Bluetooth, l\'accès aux notifications et désactive l\'optimisation
     <string name="adv_hide">Masquer les diagnostics</string>
     <string name="gps_off_state">GPS désactivé</string>
     <string name="range_sub">Autonomie · %1$s</string>
+    <string name="guide_1_title">Activer les permissions</string>
+    <string name="guide_1_body">Autorise le Bluetooth (appareils à proximité), l’accès aux notifications pour Google Maps, et la localisation si Android le demande. Désactive l’optimisation batterie pour Steer pour garder la connexion stable.</string>
+    <string name="guide_2_title">Connecter la trottinette</string>
+    <string name="guide_2_body">Appuie sur Connecter puis choisis ta trottinette. Au premier appairage, la trottinette attend une confirmation : appuie une fois sur le bouton Power de la trottinette quand Steer te le demande.</string>
+    <string name="guide_3_title">Lancer la navigation</string>
+    <string name="guide_3_body">Lance un itinéraire dans Google Maps, puis appuie sur « Activer le GPS ». Steer lit la notification Maps et envoie la flèche sur l’écran de la trottinette. Garde la navigation Maps active.</string>
+    <string name="guide_4_title">Revenir après l’app officielle</string>
+    <string name="guide_4_body">L’appairage crée une clé sur la trottinette. Si tu ouvres l’app officielle Segway ensuite, elle peut redemander l’appairage. Pour revenir sur Steer : déconnecte-toi dans Segway, ouvre Steer, connecte, puis appuie une fois sur le bouton Power si demandé. Tu peux exporter/importer la clé dans Réglages.</string>
+    <string name="guide_warn_title">Application indépendante</string>
+    <string name="guide_warn_body">Steer est une app tierce non officielle, non affiliée à Segway, Ninebot, Google, HERE ni à aucun fournisseur de cartes. Elle lit seulement la télémétrie et envoie l’affichage de navigation. Aucun réglage vitesse/région/puissance n’est modifié.</string>
+    <string name="action_guide">Guide</string>
+    <string name="action_reset">Réinitialiser l’app</string>
+    <string name="reset_confirm">Réinitialiser les données locales ? Clé d’appairage, trottinette enregistrée, réglages et guide seront supprimés de ce téléphone.</string>
+    <string name="reset_done">Données réinitialisées. Le guide va redémarrer.</string>
+    <string name="about_legal">Les marques appartiennent à leurs propriétaires. “Google Maps”, “Segway” et “Ninebot” sont utilisées uniquement pour décrire la compatibilité.</string>
+    <string name="status_pairing_press">Appuie une fois sur le bouton Power de la trottinette pour confirmer l’appairage.</string>
 </resources>

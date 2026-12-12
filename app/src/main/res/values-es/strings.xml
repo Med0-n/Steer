@@ -143,4 +143,20 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="adv_hide">Ocultar diagnóstico</string>
     <string name="gps_off_state">GPS desactivado</string>
     <string name="range_sub">Autonomía · %1$s</string>
+    <string name="guide_1_title">Activar permisos</string>
+    <string name="guide_1_body">Permite Bluetooth (dispositivos cercanos), acceso a notificaciones de Google Maps y ubicación si Android lo pide. Desactiva la optimización de batería para Steer.</string>
+    <string name="guide_2_title">Conectar el patinete</string>
+    <string name="guide_2_body">Toca Conectar y elige tu patinete. En el primer emparejamiento, el patinete espera confirmación: pulsa una vez el botón Power del patinete cuando Steer lo pida.</string>
+    <string name="guide_3_title">Iniciar navegación</string>
+    <string name="guide_3_body">Inicia una ruta en Google Maps y pulsa «Iniciar GPS». Steer lee la notificación de Maps y envía la flecha a la pantalla del patinete.</string>
+    <string name="guide_4_title">Volver a la app oficial</string>
+    <string name="guide_4_body">El emparejamiento crea una clave en el patinete. Si abres la app oficial de Segway después, puede pedir emparejar de nuevo. Para volver a Steer: desconecta en Segway, abre Steer, conecta y pulsa Power una vez si se pide. Puedes exportar/importar la clave en Ajustes.</string>
+    <string name="guide_warn_title">App independiente</string>
+    <string name="guide_warn_body">Steer es una app de terceros no oficial, no afiliada con Segway, Ninebot, Google, HERE ni proveedores de mapas. Solo lee telemetría y envía la pantalla de navegación. No cambia ajustes de velocidad/región/potencia.</string>
+    <string name="action_guide">Guía</string>
+    <string name="action_reset">Restablecer app</string>
+    <string name="reset_confirm">¿Restablecer datos locales? La clave, el patinete guardado, ajustes y la guía se borrarán de este teléfono.</string>
+    <string name="reset_done">Datos restablecidos. Reiniciando guía.</string>
+    <string name="about_legal">Las marcas pertenecen a sus propietarios. “Google Maps”, “Segway” y “Ninebot” se usan solo para describir compatibilidad.</string>
+    <string name="status_pairing_press">Pulsa una vez el botón Power del patinete para confirmar el emparejamiento.</string>
 </resources>

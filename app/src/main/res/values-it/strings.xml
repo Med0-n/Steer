@@ -143,4 +143,20 @@ Consenti Bluetooth, accesso notifiche e disattiva l\'ottimizzazione batteria.</s
     <string name="adv_hide">Nascondi diagnostica</string>
     <string name="gps_off_state">GPS spento</string>
     <string name="range_sub">Autonomia · %1$s</string>
+    <string name="guide_1_title">Attiva i permessi</string>
+    <string name="guide_1_body">Consenti Bluetooth (dispositivi vicini), accesso alle notifiche di Google Maps e posizione se Android lo chiede. Disattiva l’ottimizzazione batteria per Steer.</string>
+    <string name="guide_2_title">Connetti il monopattino</string>
+    <string name="guide_2_body">Tocca Connetti e scegli il tuo monopattino. Al primo abbinamento il monopattino attende conferma: premi una volta il tasto Power sul monopattino quando Steer lo chiede.</string>
+    <string name="guide_3_title">Avvia la navigazione</string>
+    <string name="guide_3_body">Avvia un percorso in Google Maps, poi tocca “Avvia GPS”. Steer legge la notifica di Maps e invia la freccia al display del monopattino.</string>
+    <string name="guide_4_title">Tornare all’app ufficiale</string>
+    <string name="guide_4_body">L’abbinamento crea una chiave sul monopattino. Se apri l’app ufficiale Segway dopo, potrebbe chiedere di abbinare di nuovo. Per tornare a Steer: disconnetti in Segway, apri Steer, connetti e premi Power una volta se richiesto. Puoi esportare/importare la chiave in Impostazioni.</string>
+    <string name="guide_warn_title">App indipendente</string>
+    <string name="guide_warn_body">Steer è un’app di terze parti non ufficiale, non affiliata a Segway, Ninebot, Google, HERE o fornitori di mappe. Legge solo la telemetria e invia la visualizzazione di navigazione. Non modifica impostazioni di velocità/regione/potenza.</string>
+    <string name="action_guide">Guida</string>
+    <string name="action_reset">Reimposta app</string>
+    <string name="reset_confirm">Reimpostare i dati locali? Chiave, monopattino salvato, impostazioni e guida verranno rimossi dal telefono.</string>
+    <string name="reset_done">Dati reimpostati. Riavvio della guida.</string>
+    <string name="about_legal">I marchi appartengono ai rispettivi proprietari. “Google Maps”, “Segway” e “Ninebot” sono usati solo per descrivere la compatibilità.</string>
+    <string name="status_pairing_press">Premi una volta il tasto Power sul monopattino per confermare l’abbinamento.</string>
 </resources>
