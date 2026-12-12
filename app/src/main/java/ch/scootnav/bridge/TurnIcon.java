@@ -45,8 +45,11 @@ final class TurnIcon extends View {
    case 7: return R.drawable.ic_maneuver_7;
    case 8: return R.drawable.ic_maneuver_8;
    case 9: return R.drawable.ic_maneuver_9;
-   case 11: return R.drawable.ic_maneuver_roundabout_straight;
-   case 12: return R.drawable.ic_maneuver_roundabout_straight;
+   case 11:
+   case 12:
+    // App preview only: show a clean straight arrow for roundabout-through cases.
+    // The actual Ninebot code (11/12) is still sent to the TFT unchanged.
+    return R.drawable.ic_maneuver_9;
    case 15: return R.drawable.ic_maneuver_15;
    default: return 0; // unknown: draw nothing rather than a misleading arrow
   }
