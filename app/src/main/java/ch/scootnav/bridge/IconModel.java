@@ -26,6 +26,11 @@ final class IconModel {
   try{
    Drawable d=icon.loadDrawable(c);if(d==null)return new Result(-1,0);
    Canvas canvas=new Canvas(bitmap);canvas.drawColor(Color.TRANSPARENT,PorterDuff.Mode.CLEAR);d.setBounds(0,0,48,48);d.draw(canvas);
+   int[] probe=new int[48*48];bitmap.getPixels(probe,0,48,0,0,48,48);int visible=0;double saturation=0;
+   for(int pixel:probe){int alpha=pixel>>>24;if(alpha<=32)continue;visible++;int r=(pixel>>16)&255,g=(pixel>>8)&255,b=pixel&255;saturation+=(Math.max(r,Math.max(g,b))-Math.min(r,Math.min(g,b)))/255.0;}
+   // Maps also posts street-view photos, traffic badges and avatars in the largeIcon slot.
+   // A maneuver glyph is a mostly transparent, desaturated arrow; anything else is not a direction.
+   if(visible==0||visible>=probe.length*0.5||saturation/visible>=0.05)return new Result(-1,0,visible,"notManeuver");
    scaled=Bitmap.createScaledBitmap(bitmap,96,96,true);
    int[] pixels=new int[96*96];scaled.getPixels(pixels,0,96,0,0,96,96);IconPixels.Prepared prepared=IconPixels.prepare(pixels);if(prepared.foreground==0)return new Result(-1,0,0,prepared.mode);int hash=Arrays.hashCode(prepared.gray);
    if(cached&&hash==lastHash)return new Result(lastResult.icon,lastResult.score,prepared.foreground,prepared.mode);
@@ -33,7 +38,7 @@ final class IconModel {
    for(int p:prepared.gray){float value=p/255f;input.putFloat(value);input.putFloat(value);input.putFloat(value);}input.rewind();
    float[][] output=new float[1][labels.length];model.run(input,output);int best=0;
    for(int i=1;i<labels.length;i++)if(output[0][i]>output[0][best])best=i;
-   float score=output[0][best];int id=score>=0.90f?Guidance.ninebotIcon(labels[best]):-1;
+   float score=output[0][best];int id=score>=0.85f?Guidance.ninebotIcon(labels[best]):-1;
    lastHash=hash;cached=true;lastResult=new Result(id,score,prepared.foreground,prepared.mode);return lastResult;
   }catch(Exception e){return new Result(-1,0);}finally{if(scaled!=null&&scaled!=bitmap)scaled.recycle();bitmap.recycle();}
  }

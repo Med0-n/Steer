@@ -1,26 +1,40 @@
-# NinePNJ
+# Steer
 
-Application Android simple pour Ninebot G3 / F3 : connexion BLE + affichage de la navigation Google Maps sur l'écran de la trottinette.
+Application Android indépendante qui affiche les instructions de navigation Google Maps
+sur l'écran d'une trottinette Ninebot MAX G3 / F3 Pro, et lit la télémétrie à bord.
 
-Basée techniquement sur [sfw9/g3-connect](https://github.com/sfw9/g3-connect) (bridge Android / navigation Maps + protocole BLE).
+**Steer est en lecture seule.** L'app n'écrit aucun réglage véhicule : pas de vitesse,
+pas de région, pas d'accélération, pas de son, pas de firmware. Elle envoie uniquement
+le flux d'affichage de navigation sur l'écran et lit quelques registres de télémétrie.
 
-## Ce que fait l'app
+Application tierce indépendante, non affiliée à Segway-Ninebot.
+
+## Fonctions
 
 - Connexion Bluetooth à la trottinette (appairage par bouton Power).
-- Lecture des instructions Google Maps (notification Android) et envoi sur l'écran G3.
-- Démarrage/arrêt automatique de la navigation.
-- Réglages de base (accélération sport, affichage autonomie) avec relecture.
-- Langue : langue de l'appareil par défaut, changeable dans l'app.
+- Navigation Google Maps sur l'écran, avec reconnaissance de la flèche par modèle
+  embarqué (indépendant de la langue de Maps).
+- Reconnexion automatique après une coupure ou une pause.
+- Télémétrie : vitesse, batterie, autonomie, température, trajet.
+- Interface FR / EN / DE / ES / IT, langue système par défaut.
+- Export / import de la clé d'appairage.
 
-## Important / légal
+## Réglages volontairement absents
 
-- **Licence du code source amont** : le dépôt `sfw9/g3-connect` ne contient pas de fichier LICENSE au moment de cette dérivation. Sans licence explicite, le droit d'auteur s'applique par défaut (pas d'autorisation automatique de redistribution/publication commerciale). **Avant publication Play Store / distribution publique, obtenir l'autorisation écrite de l'auteur ou une licence explicite.**
-- Composants tiers : OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0) (voir `srcbase/licenses/`).
-- Marque : Ninebot/Segway sont des marques de leurs propriétaires ; l'app ne doit pas laisser penser qu'elle est officielle.
-- Aucune modification moteur/vitesse/région/firmware. Test matériel requis.
+Aucun réglage moteur, vitesse, région, accélération ou son. Ce n'est pas un outil de
+débridage.
 
 ## Build
 
 ```bash
 JAVA_HOME=/path/to/jdk21 ./gradlew :app:assembleDebug
 ```
+
+## Crédits
+
+- Approche navigation et protocole d'affichage : [sfw9/g3-connect](https://github.com/sfw9/g3-connect).
+  Ce dépôt amont n'a pas de licence explicite : obtenir l'accord de l'auteur avant
+  toute publication.
+- Classificateur d'icônes et parsing des notifications : OpenDash / KTM-Nav-GEN3 (MIT).
+- TensorFlow Lite (Apache 2.0).
+- Ninebot / Segway sont des marques de leurs propriétaires respectifs.
