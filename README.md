@@ -36,5 +36,6 @@ JAVA_HOME=/path/to/jdk21 ./gradlew :app:assembleDebug
   Ce dépôt amont n'a pas de licence explicite : obtenir l'accord de l'auteur avant
   toute publication.
 - Classificateur d'icônes et parsing des notifications : OpenDash / KTM-Nav-GEN3 (MIT).
+- Flèches : Material Symbols Rounded (Apache 2.0).
 - TensorFlow Lite (Apache 2.0).
 - Ninebot / Segway sont des marques de leurs propriétaires respectifs.

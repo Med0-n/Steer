@@ -209,13 +209,13 @@ public final class MainActivity extends Activity {
 
   gpsButton = new Btn(PRIMARY);
   gpsButton.root.setOnClickListener(v -> onGpsClick());
-  LinearLayout.LayoutParams gpsLp = new LinearLayout.LayoutParams(-1, dp(78));
+  LinearLayout.LayoutParams gpsLp = new LinearLayout.LayoutParams(-1, dp(72));
   gpsLp.topMargin = dp(14);
   root.addView(gpsButton.root, gpsLp);
 
   liveButton = new Btn(TONAL);
   liveButton.root.setOnClickListener(v -> showLive());
-  LinearLayout.LayoutParams liveLp = new LinearLayout.LayoutParams(-1, dp(70));
+  LinearLayout.LayoutParams liveLp = new LinearLayout.LayoutParams(-1, dp(64));
   liveLp.topMargin = dp(10);
   root.addView(liveButton.root, liveLp);
 
@@ -289,10 +289,12 @@ public final class MainActivity extends Activity {
    gpsButton.style(PRIMARY);
   }
 
-  String speedText = telemetry == null || telemetry.speedKmh() < 0 ? "—"
-   : Math.round(telemetry.speedKmh()) + " " + getString(R.string.unit_kmh);
-  String rangeText = telemetry == null || telemetry.rangeKm() < 0 ? "—" : formatKm(telemetry.rangeKm());
-  liveButton.set(getString(R.string.action_speed), speedText + "  ·  " + rangeText);
+  // Speed is the headline; range is labelled so the two numbers can't be confused.
+  boolean fresh = telemetry != null && System.currentTimeMillis() - telemetry.ts < 8000;
+  String speedText = !fresh || telemetry.speedKmh() < 0 ? "—"
+   : Math.max(0, Math.round(telemetry.speedKmh())) + " " + getString(R.string.unit_kmh);
+  String rangeText = !fresh || telemetry.rangeKm() < 0 ? "—" : formatKm(telemetry.rangeKm());
+  liveButton.set(speedText, getString(R.string.range_sub, rangeText));
   liveButton.style(TONAL);
 
   // Hero preview of exactly what the TFT receives.

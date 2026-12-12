@@ -126,6 +126,7 @@ final class NinebotClient {
  void startNavigation() throws Exception { requireReady(); send(0x23, 0x71, 0, new byte[]{1}); await(0x23, 0x71, 0, 3000); log.line("Arrow navigation started on TFT."); }
  void stopNavigation() throws Exception { requireReady(); send(0x23, 0x71, 0, new byte[]{0}); await(0x23, 0x71, 0, 3000); log.line("Navigation stopped on TFT."); }
 
+
  void guidance(MapsState.Sample sample, int total) throws Exception {
   requireReady();
   if (!sample.valid()) throw new IllegalArgumentException("Incomplete Maps instruction.");
@@ -140,8 +141,8 @@ final class NinebotClient {
   int speedRaw = -1, battery = -1, temp = -1, tripRaw = -1, rangeRaw = -1;
   long ts;
 
-  /** G3 speed register is 0.1 km/h; tolerate models that report whole km/h. */
-  double speedKmh() { return speedRaw < 0 ? -1 : speedRaw > 30 ? speedRaw / 10.0 : speedRaw; }
+  /** G3 speed register is 0.1 km/h (25 km/h reads as 250). */
+  double speedKmh() { return speedRaw < 0 ? -1 : Math.min(99.9, speedRaw / 10.0); }
   int batteryPercent() { return battery < 0 ? -1 : battery > 100 ? Math.min(100, battery / 10) : battery; }
   /** Auto-scale range: km, 0.1 km or metres, whichever is plausible for a scooter. */
   double rangeKm() { return scaleMeters(rangeRaw, true); }

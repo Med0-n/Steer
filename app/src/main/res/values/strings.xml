@@ -75,7 +75,7 @@
     <string name="adv_dump_copied">Raw Maps notification copied.</string>
     <string name="adv_nothing">Nothing captured yet.</string>
     <string name="about_title">About</string>
-    <string name="about_body">Independent third-party app. Not affiliated with Segway-Ninebot. No speed, region, power, sound or scooter-setting changes. Navigation is display-only. Model credits: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0).</string>
+    <string name="about_body">Independent third-party app. Not affiliated with Segway-Ninebot. No speed, region, power, sound or scooter-setting changes. Navigation is display-only. Model credits: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0). Icons: Material Symbols (Apache 2.0).</string>
     <string name="onboarding_title">Welcome to Steer</string>
     <string name="onboarding_body">Steer shows Google Maps directions on your scooter display and reads basic telemetry.
 
@@ -142,4 +142,5 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="adv_show">Show diagnostics</string>
     <string name="adv_hide">Hide diagnostics</string>
     <string name="gps_off_state">GPS off</string>
+    <string name="range_sub">Range · %1$s</string>
 </resources>

@@ -75,7 +75,7 @@
     <string name="adv_dump_copied">Notifica copiata.</string>
     <string name="adv_nothing">Niente catturato.</string>
     <string name="about_title">Informazioni</string>
-    <string name="about_body">App indipendente di terze parti. Non affiliata a Segway-Ninebot. Nessuna modifica a velocità, regione, potenza, suoni o impostazioni. La navigazione è solo visuale. Crediti: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0).</string>
+    <string name="about_body">App indipendente di terze parti. Non affiliata a Segway-Ninebot. Nessuna modifica a velocità, regione, potenza, suoni o impostazioni. La navigazione è solo visuale. Crediti: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0). Icone: Material Symbols (Apache 2.0).</string>
     <string name="onboarding_title">Benvenuto in Steer</string>
     <string name="onboarding_body">Steer mostra le indicazioni di Google Maps sullo schermo del monopattino e legge la telemetria di base.
 
@@ -142,4 +142,5 @@ Consenti Bluetooth, accesso notifiche e disattiva l\'ottimizzazione batteria.</s
     <string name="adv_show">Mostra diagnostica</string>
     <string name="adv_hide">Nascondi diagnostica</string>
     <string name="gps_off_state">GPS spento</string>
+    <string name="range_sub">Autonomia · %1$s</string>
 </resources>

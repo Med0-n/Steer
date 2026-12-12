@@ -75,7 +75,7 @@
     <string name="adv_dump_copied">Rohe Maps-Benachrichtigung kopiert.</string>
     <string name="adv_nothing">Noch nichts erfasst.</string>
     <string name="about_title">Über</string>
-    <string name="about_body">Unabhängige Drittanbieter-App. Nicht mit Segway-Ninebot verbunden. Keine Änderungen an Tempo, Region, Leistung, Sound oder Roller-Einstellungen. Navigation ist reine Anzeige. Modell-Credits: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0).</string>
+    <string name="about_body">Unabhängige Drittanbieter-App. Nicht mit Segway-Ninebot verbunden. Keine Änderungen an Tempo, Region, Leistung, Sound oder Roller-Einstellungen. Navigation ist reine Anzeige. Modell-Credits: OpenDash / KTM-Nav-GEN3 (MIT), TensorFlow Lite (Apache 2.0). Symbole: Material Symbols (Apache 2.0).</string>
     <string name="onboarding_title">Willkommen bei Steer</string>
     <string name="onboarding_body">Steer zeigt Google-Maps-Hinweise auf dem Roller-Display und liest Basis-Telemetrie.
 
@@ -142,4 +142,5 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="adv_show">Diagnose anzeigen</string>
     <string name="adv_hide">Diagnose ausblenden</string>
     <string name="gps_off_state">GPS aus</string>
+    <string name="range_sub">Reichweite · %1$s</string>
 </resources>
