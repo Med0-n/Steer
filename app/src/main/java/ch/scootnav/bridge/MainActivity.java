@@ -491,8 +491,7 @@ public final class MainActivity extends Activity {
   permissionRow(permissions, getString(R.string.setup_bluetooth), getString(R.string.setup_bluetooth_sub),
    allowed(), getString(R.string.allow), this::permissions);
   permissionRow(permissions, getString(R.string.setup_notifications), getString(R.string.setup_notifications_sub),
-   MapsState.listenerReady, getString(R.string.open),
-   () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+   MapsState.listenerReady, getString(R.string.open), this::confirmNotificationAccess);
   permissionRow(permissions, getString(R.string.setup_battery), getString(R.string.setup_battery_sub),
    batteryUnrestricted(), getString(R.string.open), () -> {
     try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
@@ -574,7 +573,11 @@ public final class MainActivity extends Activity {
   aboutBtns.setPadding(0, dp(10), 0, 0);
   body.addView(aboutBtns);
   addCell(aboutBtns, button(getString(R.string.action_guide), TONAL, () -> showGuide(false)));
-  addCell(aboutBtns, button(getString(R.string.action_reset), OUTLINE_DANGER, this::confirmReset));
+  addCell(aboutBtns, button(getString(R.string.action_open_maps), TONAL, this::openMaps));
+  LinearLayout aboutBtns2 = new LinearLayout(this);
+  aboutBtns2.setPadding(0, dp(8), 0, 0);
+  body.addView(aboutBtns2);
+  addCell(aboutBtns2, button(getString(R.string.action_reset), OUTLINE_DANGER, this::confirmReset));
 
   AlertDialog dialog = new AlertDialog.Builder(this)
    .setTitle(R.string.settings)
@@ -844,6 +847,25 @@ public final class MainActivity extends Activity {
    byte[] decoded = Base64.decode(raw, Base64.NO_WRAP);
    return decoded.length == 16 ? decoded : null;
   } catch (Exception e) { return null; }
+ }
+
+ private void confirmNotificationAccess() {
+  new AlertDialog.Builder(this)
+   .setTitle(R.string.notif_disclosure_title)
+   .setMessage(R.string.notif_disclosure_body)
+   .setPositiveButton(R.string.open, (d, w) -> {
+    try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
+    catch (Exception e) { notice(ConnectService.message(e)); }
+   })
+   .setNegativeButton(R.string.cancel, null)
+   .show();
+ }
+
+ private void openMaps() {
+  Intent i = getPackageManager().getLaunchIntentForPackage(GoogleMapsAdapter.PKG);
+  if (i == null) { notice(getString(R.string.no_maps)); return; }
+  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+  startActivity(i);
  }
 
  private void confirmReset() {

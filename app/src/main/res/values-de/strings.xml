@@ -159,4 +159,7 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="reset_done">App-Daten zurückgesetzt. Anleitung startet neu.</string>
     <string name="about_legal">Marken gehören ihren jeweiligen Inhabern. „Google Maps“, „Segway“ und „Ninebot“ dienen nur zur Beschreibung der Kompatibilität.</string>
     <string name="status_pairing_press">Drücke einmal die Power-Taste am Roller, um das Pairing zu bestätigen.</string>
+    <string name="notif_disclosure_title">Benachrichtigungszugriff</string>
+    <string name="notif_disclosure_body">Steer nutzt den Benachrichtigungszugriff nur, um Google-Maps-Navigationshinweise zu lesen und auf dem Roller-Display anzuzeigen. Inhalte werden nur lokal verarbeitet. Android-Einstellungen öffnen?</string>
+    <string name="action_open_maps">Google Maps öffnen</string>
 </resources>

@@ -159,4 +159,7 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="reset_done">App data reset. Restarting guide.</string>
     <string name="about_legal">Trademarks belong to their owners. “Google Maps”, “Segway” and “Ninebot” are used only to describe compatibility.</string>
     <string name="status_pairing_press">Press the Power button once on the scooter to confirm pairing.</string>
+    <string name="notif_disclosure_title">Notification access</string>
+    <string name="notif_disclosure_body">Steer uses Notification access only to read Google Maps turn-by-turn notifications and show them on your scooter display. Notification content is processed on-device and is not uploaded. Open Android settings to allow it?</string>
+    <string name="action_open_maps">Open Google Maps</string>
 </resources>

@@ -159,4 +159,7 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="reset_done">Datos restablecidos. Reiniciando guía.</string>
     <string name="about_legal">Las marcas pertenecen a sus propietarios. “Google Maps”, “Segway” y “Ninebot” se usan solo para describir compatibilidad.</string>
     <string name="status_pairing_press">Pulsa una vez el botón Power del patinete para confirmar el emparejamiento.</string>
+    <string name="notif_disclosure_title">Acceso a notificaciones</string>
+    <string name="notif_disclosure_body">Steer usa el acceso a notificaciones solo para leer las indicaciones de Google Maps y mostrarlas en la pantalla del patinete. El contenido se procesa en el dispositivo y no se sube. ¿Abrir ajustes de Android?</string>
+    <string name="action_open_maps">Abrir Google Maps</string>
 </resources>

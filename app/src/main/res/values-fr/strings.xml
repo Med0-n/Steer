@@ -159,4 +159,7 @@ Autorise le Bluetooth, l\'accès aux notifications et désactive l\'optimisation
     <string name="reset_done">Données réinitialisées. Le guide va redémarrer.</string>
     <string name="about_legal">Les marques appartiennent à leurs propriétaires. “Google Maps”, “Segway” et “Ninebot” sont utilisées uniquement pour décrire la compatibilité.</string>
     <string name="status_pairing_press">Appuie une fois sur le bouton Power de la trottinette pour confirmer l’appairage.</string>
+    <string name="notif_disclosure_title">Accès notifications</string>
+    <string name="notif_disclosure_body">Steer utilise l’accès notifications uniquement pour lire les instructions Google Maps et les afficher sur l’écran de la trottinette. Le contenu est traité sur l’appareil et n’est pas envoyé. Ouvrir les réglages Android pour autoriser ?</string>
+    <string name="action_open_maps">Ouvrir Google Maps</string>
 </resources>

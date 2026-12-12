@@ -159,4 +159,7 @@ Consenti Bluetooth, accesso notifiche e disattiva l\'ottimizzazione batteria.</s
     <string name="reset_done">Dati reimpostati. Riavvio della guida.</string>
     <string name="about_legal">I marchi appartengono ai rispettivi proprietari. “Google Maps”, “Segway” e “Ninebot” sono usati solo per descrivere la compatibilità.</string>
     <string name="status_pairing_press">Premi una volta il tasto Power sul monopattino per confermare l’abbinamento.</string>
+    <string name="notif_disclosure_title">Accesso notifiche</string>
+    <string name="notif_disclosure_body">Steer usa l’accesso alle notifiche solo per leggere le indicazioni di Google Maps e mostrarle sul display del monopattino. Il contenuto resta sul dispositivo. Aprire le impostazioni Android?</string>
+    <string name="action_open_maps">Apri Google Maps</string>
 </resources>
