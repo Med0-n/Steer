@@ -23,7 +23,9 @@ final class TurnIcon extends View {
   if (nextCode == code && nextColor == color) return;
   code = nextCode;
   color = nextColor;
-  mirror = nextCode == 12;
+  // Don't mirror roundabout code 12 in the preview: the TFT has its own glyph for
+  // code 12 and mirroring made it look like a wrong left exit in the app.
+  mirror = false;
   int res = resource(nextCode);
   glyph = res == 0 ? null : getContext().getDrawable(res);
   if (glyph != null) {
