@@ -160,10 +160,10 @@ Autorise le Bluetooth, l\'accès aux notifications et désactive l\'optimisation
     <string name="about_legal">Les marques appartiennent à leurs propriétaires. Des composants open source sont utilisés sous licences MIT/Apache (notices incluses dans le projet).</string>
     <string name="status_pairing_press">Appuie une fois sur le bouton Power de la trottinette pour confirmer l’appairage.</string>
     <string name="notif_disclosure_title">Accès notifications</string>
-    <string name="notif_disclosure_body">Steer utilise l’accès notifications uniquement pour lire les instructions Google Maps et les afficher sur l’écran de la trottinette. Le contenu est traité sur l’appareil et n’est pas envoyé. Ouvrir les réglages Android pour autoriser ?</string>
+    <string name="notif_disclosure_body">Steer utilise l’accès aux notifications pour lire les instructions Google Maps et les afficher sur l’écran de la trottinette. Si vous activez des options facultatives dans Réglages, Steer peut aussi afficher le nom de l’app/expéditeur ou le titre/artiste de la musique (aucun contenu de message). Les données sont traitées sur l’appareil et ne sont pas envoyées. Ouvrir les réglages Android pour autoriser ?</string>
     <string name="action_open_maps">Ouvrir Google Maps</string>
     <string name="action_privacy">Confidentialité</string>
-    <string name="privacy_body">Steer ne collecte, ne partage et n’envoie aucune donnée personnelle. Le Bluetooth sert à la connexion avec la trottinette. L’accès notifications sert uniquement à lire localement les instructions Google Maps. La clé d’appairage et les réglages restent sur ton téléphone.</string>
+    <string name="privacy_body">Steer ne collecte, ne partage et n’envoie aucune donnée personnelle. Le Bluetooth sert à la connexion avec la trottinette. L’accès aux notifications sert sur l’appareil à lire les instructions Google Maps. Si vous activez les options d’affichage facultatives, Steer lit aussi localement le nom de l’app/expéditeur ou le titre/artiste de la musique pour les afficher sur l’écran (aucun contenu de message). Ces données ne sont ni stockées ni envoyées. La clé d’appairage et les réglages restent sur votre téléphone.</string>
     <string name="intro_choose_lang">Choisis ta langue</string>
     <string name="intro_choose_lang_sub">Tu pourras la changer plus tard dans Réglages.</string>
     <string name="intro_welcome_title">Bienvenue dans Steer</string>
@@ -178,4 +178,31 @@ Autorise le Bluetooth, l\'accès aux notifications et désactive l\'optimisation
     <string name="intro_next">Continuer</string>
     <string name="intro_back">Retour</string>
     <string name="intro_start">C’est parti</string>
+
+    <string name="display_title">Affichage sur le scooter</string>
+    <string name="display_notif_title">Afficher les notifications</string>
+    <string name="display_notif_sub">Affiche le nom de l\'app/expéditeur sur le scooter quand aucune navigation n\'est active. Aucun contenu de message. Désactivé par défaut.</string>
+    <string name="display_music_title">Afficher la musique</string>
+    <string name="display_music_sub">Affiche le titre/artiste en cours sur le scooter quand aucune navigation n\'est active. Désactivé par défaut.</string>
+    <string name="display_duration_title">Durée des notifications</string>
+    <string name="display_duration_sub">Durée d\'affichage d\'une notification sur l\'écran (%1$d s).</string>
+    <string name="display_note">La navigation a toujours la priorité. Les notifications/musique sont optionnelles et ne s\'affichent que quand la navigation GPS n\'est pas active.</string>
+    <string name="about_limits">Les virages légers, sorties de rond-point ou arrondis de distance peuvent dépendre des données Google Maps et du firmware de l\'écran du scooter.</string>
+    <string name="overlay_notif">Notification à l\'écran</string>
+    <string name="overlay_music">Musique à l\'écran</string>
+    <string name="display_notif_filter_title">Apps de messages seulement</string>
+    <string name="display_notif_filter_sub">Si activé, seules les notifications messages/appels/réseaux sociaux sont affichées. Désactive pour autoriser d’autres apps (toujours sans contenu du message).</string>
+    <string name="adv_test_notif">Test notification sur TFT</string>
+    <string name="adv_test_music">Test musique sur TFT</string>
+    <string name="display_status_line">Listener : %1$s · Dernière notif : %2$s</string>
+    <string name="display_status_active">actif</string>
+    <string name="display_status_inactive">inactif</string>
+    <string name="display_status_none">aucune</string>
+    <string name="display_filter_title">Filtre notifications</string>
+    <string name="display_filter_all">Toutes les apps</string>
+    <string name="display_filter_msg">Messages seulement</string>
+    <string name="display_filter_allow">Apps sélectionnées seulement</string>
+    <string name="display_filter_sub">Appuie pour changer. En mode apps sélectionnées, coche les apps ci-dessous.</string>
+    <string name="display_filter_none">Aucune app vue pour l’instant. Reçois d’abord une notification.</string>
+    <string name="display_filter_load_apps">Afficher les apps du tel</string>
 </resources>

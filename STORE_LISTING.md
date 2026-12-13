@@ -23,7 +23,7 @@ Important:
 
 Permissions:
 - Bluetooth: connect to the scooter.
-- Notifications: read Google Maps navigation notifications locally on device.
+- Notifications: read Google Maps navigation notifications locally on device. Optional display features (off by default) can also show sender/app name or music title/artist on the scooter display; no message content is read.
 - Location: may be requested by Android for Bluetooth scanning on older versions.
 
 Privacy:
@@ -33,4 +33,5 @@ Privacy:
 
 ## Notes for Play review
 - Notification Listener is required because the core feature is displaying turn-by-turn navigation prompts from Google Maps on the scooter display.
-- The app reads navigation notifications locally; it does not upload notification content.
+- Optional features (off by default) can also display notification sender/app name or music title/artist on the scooter display only when navigation is not active. No message content is read or uploaded.
+- The app reads notification/media metadata locally for display; it does not upload notification content.

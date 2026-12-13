@@ -160,10 +160,10 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="about_legal">Marken gehören ihren jeweiligen Inhabern. Open-Source-Komponenten werden unter MIT/Apache-Lizenzen verwendet (Hinweise im Projekt).</string>
     <string name="status_pairing_press">Drücke einmal die Power-Taste am Roller, um das Pairing zu bestätigen.</string>
     <string name="notif_disclosure_title">Benachrichtigungszugriff</string>
-    <string name="notif_disclosure_body">Steer nutzt den Benachrichtigungszugriff nur, um Google-Maps-Navigationshinweise zu lesen und auf dem Roller-Display anzuzeigen. Inhalte werden nur lokal verarbeitet. Android-Einstellungen öffnen?</string>
+    <string name="notif_disclosure_body">Steer nutzt den Benachrichtigungszugriff, um Google-Maps-Navigationshinweise zu lesen und auf dem Scooter-Display anzuzeigen. Wenn du optionale Funktionen in den Einstellungen aktivierst, kann Steer auch Absender/App-Namen oder Musiktitel/Interpret lokal auf dem Display anzeigen (kein Nachrichteninhalt). Daten werden nur auf dem Gerät verarbeitet und nicht hochgeladen. Android-Einstellungen öffnen?</string>
     <string name="action_open_maps">Google Maps öffnen</string>
     <string name="action_privacy">Datenschutz</string>
-    <string name="privacy_body">Steer sammelt, teilt oder lädt keine personenbezogenen Daten hoch. Bluetooth wird für die Roller-Verbindung verwendet. Der Benachrichtigungszugriff dient nur zum lokalen Lesen von Google-Maps-Navigation. Schlüssel und Einstellungen bleiben auf deinem Telefon.</string>
+    <string name="privacy_body">Steer sammelt, teilt oder lädt keine personenbezogenen Daten hoch. Bluetooth wird für die Scooter-Verbindung genutzt. Der Benachrichtigungszugriff wird lokal verwendet, um Google-Maps-Navigation zu lesen. Wenn du optionale Anzeigefunktionen aktivierst, liest Steer auch Absender/App-Namen oder Musiktitel/Interpret lokal, um sie auf dem Scooter-Display anzuzeigen; diese Daten werden nicht gespeichert oder hochgeladen. Kopplungsschlüssel und Einstellungen bleiben auf deinem Telefon.</string>
     <string name="intro_choose_lang">Sprache wählen</string>
     <string name="intro_choose_lang_sub">Du kannst sie später in den Einstellungen ändern.</string>
     <string name="intro_welcome_title">Willkommen bei Steer</string>
@@ -178,4 +178,31 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="intro_next">Weiter</string>
     <string name="intro_back">Zurück</string>
     <string name="intro_start">Los geht’s</string>
+
+    <string name="display_title">Anzeige am Scooter</string>
+    <string name="display_notif_title">Benachrichtigungen anzeigen</string>
+    <string name="display_notif_sub">Zeigt Absender/App-Name am Scooter, wenn keine Navigation aktiv ist. Kein Nachrichteninhalt. Standardmäßig aus.</string>
+    <string name="display_music_title">Musik anzeigen</string>
+    <string name="display_music_sub">Zeigt Titel/Interpret am Scooter, wenn keine Navigation aktiv ist. Standardmäßig aus.</string>
+    <string name="display_duration_title">Benachrichtigungsdauer</string>
+    <string name="display_duration_sub">Wie lange eine Benachrichtigung angezeigt wird (%1$d s).</string>
+    <string name="display_note">Navigation hat immer Vorrang. Benachrichtigungs-/Musikkarten sind optional und werden nur ohne aktive GPS-Navigation angezeigt.</string>
+    <string name="about_limits">Leichte Abzweigungen, Kreisverkehr-Ausfahrten oder Distanzrundungen können von Google-Maps-Daten und der Scooter-Firmware abhängen.</string>
+    <string name="overlay_notif">Benachrichtigung auf Display</string>
+    <string name="overlay_music">Musik auf Display</string>
+    <string name="display_notif_filter_title">Nur Messaging-Apps</string>
+    <string name="display_notif_filter_sub">Wenn aktiv, werden nur Nachrichten/Anrufe/Social-Benachrichtigungen angezeigt. Aus = auch andere Apps (ohne Nachrichteninhalt).</string>
+    <string name="adv_test_notif">Benachrichtigung auf TFT testen</string>
+    <string name="adv_test_music">Musik auf TFT testen</string>
+    <string name="display_status_line">Listener: %1$s · Letzte Benachrichtigung: %2$s</string>
+    <string name="display_status_active">aktiv</string>
+    <string name="display_status_inactive">inaktiv</string>
+    <string name="display_status_none">keine</string>
+    <string name="display_filter_title">Benachrichtigungsfilter</string>
+    <string name="display_filter_all">Alle Apps</string>
+    <string name="display_filter_msg">Nur Nachrichten</string>
+    <string name="display_filter_allow">Nur ausgewählte Apps</string>
+    <string name="display_filter_sub">Tippen zum Ändern. Im Modus Ausgewählte Apps unten Apps aktivieren.</string>
+    <string name="display_filter_none">Noch keine Apps gesehen. Erhalte zuerst eine Benachrichtigung.</string>
+    <string name="display_filter_load_apps">Telefon-Apps anzeigen</string>
 </resources>

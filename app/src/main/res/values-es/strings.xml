@@ -160,10 +160,10 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="about_legal">Las marcas pertenecen a sus propietarios. Se usan componentes open source bajo licencias MIT/Apache (avisos incluidos en el proyecto).</string>
     <string name="status_pairing_press">Pulsa una vez el botón Power del patinete para confirmar el emparejamiento.</string>
     <string name="notif_disclosure_title">Acceso a notificaciones</string>
-    <string name="notif_disclosure_body">Steer usa el acceso a notificaciones solo para leer las indicaciones de Google Maps y mostrarlas en la pantalla del patinete. El contenido se procesa en el dispositivo y no se sube. ¿Abrir ajustes de Android?</string>
+    <string name="notif_disclosure_body">Steer usa el acceso a notificaciones para leer las indicaciones de Google Maps y mostrarlas en la pantalla del patinete. Si activas funciones opcionales en Ajustes, Steer también puede mostrar localmente el nombre de la app/remitente o el título/artista de la música (sin contenido del mensaje). Los datos se procesan en el dispositivo y no se suben. ¿Abrir ajustes de Android?</string>
     <string name="action_open_maps">Abrir Google Maps</string>
     <string name="action_privacy">Privacidad</string>
-    <string name="privacy_body">Steer no recopila, comparte ni sube datos personales. Bluetooth se usa para conectar el patinete. El acceso a notificaciones solo lee localmente las indicaciones de Google Maps. La clave y los ajustes permanecen en tu teléfono.</string>
+    <string name="privacy_body">Steer no recoge, comparte ni sube datos personales. El Bluetooth se usa para conectar con el patinete. El acceso a notificaciones se usa localmente para leer la navegación de Google Maps. Si activas funciones opcionales, Steer también lee localmente el nombre de la app/remitente o el título/artista de la música para mostrarlos en la pantalla del patinete; estos datos no se guardan ni se suben. La clave de vinculación y los ajustes se quedan en tu teléfono.</string>
     <string name="intro_choose_lang">Elige tu idioma</string>
     <string name="intro_choose_lang_sub">Puedes cambiarlo más tarde en Ajustes.</string>
     <string name="intro_welcome_title">Bienvenido a Steer</string>
@@ -178,4 +178,31 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="intro_next">Continuar</string>
     <string name="intro_back">Atrás</string>
     <string name="intro_start">Empezar</string>
+
+    <string name="display_title">Pantalla del patinete</string>
+    <string name="display_notif_title">Mostrar notificaciones</string>
+    <string name="display_notif_sub">Muestra el nombre de la app/remitente en el patinete cuando no hay navegación activa. Sin contenido del mensaje. Desactivado por defecto.</string>
+    <string name="display_music_title">Mostrar música</string>
+    <string name="display_music_sub">Muestra título/artista en el patinete cuando no hay navegación activa. Desactivado por defecto.</string>
+    <string name="display_duration_title">Duración de notificación</string>
+    <string name="display_duration_sub">Cuánto tiempo se muestra una notificación (%1$d s).</string>
+    <string name="display_note">La navegación siempre tiene prioridad. Las tarjetas de notificación/música son opcionales y solo se muestran sin navegación GPS activa.</string>
+    <string name="about_limits">Los giros leves, salidas de rotonda o redondeos de distancia pueden depender de los datos de Google Maps y del firmware de la pantalla del patinete.</string>
+    <string name="overlay_notif">Notificación en pantalla</string>
+    <string name="overlay_music">Música en pantalla</string>
+    <string name="display_notif_filter_title">Solo apps de mensajes</string>
+    <string name="display_notif_filter_sub">Si está activado, solo se muestran mensajes/llamadas/redes sociales. Desactívalo para permitir otras apps (sin contenido del mensaje).</string>
+    <string name="adv_test_notif">Probar notificación en TFT</string>
+    <string name="adv_test_music">Probar música en TFT</string>
+    <string name="display_status_line">Listener: %1$s · Última notificación: %2$s</string>
+    <string name="display_status_active">activo</string>
+    <string name="display_status_inactive">inactivo</string>
+    <string name="display_status_none">ninguna</string>
+    <string name="display_filter_title">Filtro de notificaciones</string>
+    <string name="display_filter_all">Todas las apps</string>
+    <string name="display_filter_msg">Solo mensajes</string>
+    <string name="display_filter_allow">Solo apps seleccionadas</string>
+    <string name="display_filter_sub">Toca para cambiar. En modo apps seleccionadas, marca abajo.</string>
+    <string name="display_filter_none">Aún no se han visto apps. Recibe una notificación primero.</string>
+    <string name="display_filter_load_apps">Mostrar apps del teléfono</string>
 </resources>

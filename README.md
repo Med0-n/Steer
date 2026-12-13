@@ -8,6 +8,7 @@ It shows turn-by-turn navigation prompts on the scooter display and shows basic 
 ## What it does
 
 - Reads turn-by-turn navigation notifications from Google Maps (locally on device)
+- Optional (off by default): show notification sender/app name or music title/artist on the scooter display when navigation is not active
 - Sends navigation prompts to the scooter display over Bluetooth
 - Shows live ride info on phone: speed, battery, estimated range
 - Stores pairing/settings locally on the device

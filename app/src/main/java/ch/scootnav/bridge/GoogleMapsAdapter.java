@@ -183,7 +183,7 @@ final class GoogleMapsAdapter implements MapsAdapter {
    if (left) return 6;
    if (right) return 7;
   }
-  if (matches(t, "slight|slightly|soft|bear|keep|leicht|l[ée]ger|l[ée]g[èe]re|ligero|leggermente|blago|lagano|houd")) {
+  if (matches(t, "slight|slightly|soft|bear|keep|leicht|l[ée]ger|l[ée]g[èe]rement|ligero|ligeramente|leggermente|blago|lagano|houd|restez|tenez|serrez|reste|mantente")) {
    if (left) return 4;
    if (right) return 5;
   }

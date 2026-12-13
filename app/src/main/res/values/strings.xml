@@ -160,10 +160,10 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="about_legal">Trademarks belong to their owners. Open-source components are used under MIT/Apache licenses (notices included in the project).</string>
     <string name="status_pairing_press">Press the Power button once on the scooter to confirm pairing.</string>
     <string name="notif_disclosure_title">Notification access</string>
-    <string name="notif_disclosure_body">Steer uses Notification access only to read Google Maps turn-by-turn notifications and show them on your scooter display. Notification content is processed on-device and is not uploaded. Open Android settings to allow it?</string>
+    <string name="notif_disclosure_body">Steer uses Notification access to read Google Maps turn-by-turn notifications and show them on your scooter display. If you enable optional features in Settings, Steer can also show notification sender/app name or music title/artist on the display (no message content). Notification data is processed on-device and is not uploaded. Open Android settings to allow it?</string>
     <string name="action_open_maps">Open Google Maps</string>
     <string name="action_privacy">Privacy</string>
-    <string name="privacy_body">Steer does not collect, share, or upload personal data. Bluetooth is used for the scooter connection. Notification access is used only to read Google Maps navigation notifications locally on your device. Pairing key and settings stay on your phone.</string>
+    <string name="privacy_body">Steer does not collect, share, or upload personal data. Bluetooth is used for the scooter connection. Notification access is used on-device to read Google Maps navigation notifications. If you enable optional display features, Steer also reads notification sender/app name or media title/artist locally to show them on the scooter display; this data is not stored or uploaded. Pairing key and settings stay on your phone.</string>
     <string name="intro_choose_lang">Choose your language</string>
     <string name="intro_choose_lang_sub">You can change it later in Settings.</string>
     <string name="intro_welcome_title">Welcome to Steer</string>
@@ -178,4 +178,31 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="intro_next">Continue</string>
     <string name="intro_back">Back</string>
     <string name="intro_start">Let’s go</string>
+
+    <string name="display_title">Display on scooter</string>
+    <string name="display_notif_title">Show notifications</string>
+    <string name="display_notif_sub">Show sender/app name on the scooter when no navigation is active. No message content. Off by default.</string>
+    <string name="display_music_title">Show music</string>
+    <string name="display_music_sub">Show current track title/artist on the scooter when no navigation is active. Off by default.</string>
+    <string name="display_duration_title">Notification duration</string>
+    <string name="display_duration_sub">How long a notification stays on the display (%1$d s).</string>
+    <string name="display_note">Navigation always has priority. Notification/music cards are optional and only shown while GPS navigation is not active.</string>
+    <string name="about_limits">Slight turns, roundabout exits, or distance rounding can depend on Google Maps data and the scooter display firmware.</string>
+    <string name="overlay_notif">Notification on display</string>
+    <string name="overlay_music">Music on display</string>
+    <string name="display_notif_filter_title">Messaging apps only</string>
+    <string name="display_notif_filter_sub">When enabled, only messages/calls/social notifications are shown. Turn off to allow other app notifications (still no message content).</string>
+    <string name="adv_test_notif">Test notification on TFT</string>
+    <string name="adv_test_music">Test music on TFT</string>
+    <string name="display_status_line">Listener: %1$s · Last notification: %2$s</string>
+    <string name="display_status_active">active</string>
+    <string name="display_status_inactive">inactive</string>
+    <string name="display_status_none">none</string>
+    <string name="display_filter_title">Notification filter</string>
+    <string name="display_filter_all">All apps</string>
+    <string name="display_filter_msg">Messaging only</string>
+    <string name="display_filter_allow">Selected apps only</string>
+    <string name="display_filter_sub">Tap to change. For selected-app mode, toggle apps below.</string>
+    <string name="display_filter_none">No apps seen yet. Receive a notification first.</string>
+    <string name="display_filter_load_apps">Show phone apps</string>
 </resources>
