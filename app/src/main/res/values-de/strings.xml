@@ -201,13 +201,13 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="display_filter_title">Benachrichtigungsfilter</string>
     <string name="display_filter_all">Alle Apps</string>
     <string name="display_filter_msg">Nur Nachrichten</string>
-    <string name="display_filter_allow">Nur ausgewählte Apps</string>
-    <string name="display_filter_sub">Tippen zum Ändern. Im Modus Ausgewählte Apps unten Apps aktivieren.</string>
-    <string name="display_filter_none">Noch keine Apps gesehen. Erhalte zuerst eine Benachrichtigung.</string>
-    <string name="display_filter_load_apps">Telefon-Apps anzeigen</string>
+    <string name="display_filter_sub">Tippen, um zwischen allen Apps und nur Nachrichten zu wechseln.</string>
     <string name="settings_group_scooter_sub">Kopplung, Berechtigungen, Schlüssel</string>
     <string name="settings_group_display_sub">Mitteilungen, Musik, Dauer</string>
     <string name="settings_group_language_sub">App-Sprache</string>
     <string name="settings_group_advanced_sub">Logs, Diagnose, manueller Test</string>
     <string name="settings_group_about_sub">Anleitung, Datenschutz, Zurücksetzen</string>
+    <string name="preview_live">Live</string>
+    <string name="preview_idle">Inaktiv</string>
+    <string name="preview_off">Offline</string>
 </resources>

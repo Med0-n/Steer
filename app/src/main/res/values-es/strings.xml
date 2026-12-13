@@ -201,13 +201,13 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="display_filter_title">Filtro de notificaciones</string>
     <string name="display_filter_all">Todas las apps</string>
     <string name="display_filter_msg">Solo mensajes</string>
-    <string name="display_filter_allow">Solo apps seleccionadas</string>
-    <string name="display_filter_sub">Toca para cambiar. En modo apps seleccionadas, marca abajo.</string>
-    <string name="display_filter_none">Aún no se han visto apps. Recibe una notificación primero.</string>
-    <string name="display_filter_load_apps">Mostrar apps del teléfono</string>
+    <string name="display_filter_sub">Toca para cambiar entre todas las apps y solo mensajes.</string>
     <string name="settings_group_scooter_sub">Emparejamiento, permisos, clave</string>
     <string name="settings_group_display_sub">Notificaciones, música, duración</string>
     <string name="settings_group_language_sub">Idioma de la app</string>
     <string name="settings_group_advanced_sub">Registros, diagnóstico, prueba manual</string>
     <string name="settings_group_about_sub">Guía, privacidad, restablecer</string>
+    <string name="preview_live">En vivo</string>
+    <string name="preview_idle">En espera</string>
+    <string name="preview_off">Sin conexión</string>
 </resources>

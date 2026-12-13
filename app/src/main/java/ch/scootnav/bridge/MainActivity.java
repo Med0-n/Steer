@@ -1,6 +1,8 @@
 package ch.scootnav.bridge;
 
 import android.Manifest;
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
@@ -34,9 +36,12 @@ import android.text.InputType;
 import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.animation.PathInterpolator;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -66,18 +71,26 @@ public final class MainActivity extends Activity {
  };
 
  private TextView pill, settingsButton, speedValue, batteryValue, rangeValue, tripValue,
-  heroEyebrow, heroDistance, heroRoad, heroMeta, heroProvider;
+  heroEyebrow, heroDistance, heroRoad, heroMeta, heroProvider, previewState;
+ private View statusDot;
+ private LinearLayout previewCard;
+ private boolean previewLit;
+ private int statusDotColor;
+ private ValueAnimator pulseAnim;
  private TurnIcon heroArrow;
  private SpeedGauge speedGauge;
  private LinearLayout quickTips;
+ private int shownArrow = Integer.MIN_VALUE;
  private Btn gpsButton;
+ private final List<View> entrance = new ArrayList<>();
+ private final java.util.Map<View, ValueAnimator> tintAnims = new java.util.HashMap<>();
 
  private BluetoothLeScanner scanner;
  private boolean scanning, showAll, searched;
  private final Set<String> seen = new HashSet<>();
  private LinearLayout devicesContainer;
  private TextView scanStatus;
- private AlertDialog scanDialog;
+ private Sheet scanDialog;
 
  private boolean wasConnected;
 
@@ -109,6 +122,7 @@ public final class MainActivity extends Activity {
  @Override public void onPause() {
   stopScan();
   handler.removeCallbacks(refresh);
+  if (pulseAnim != null) { pulseAnim.cancel(); pulseAnim = null; statusDot.setAlpha(1f); }
   super.onPause();
  }
 
@@ -145,7 +159,16 @@ public final class MainActivity extends Activity {
     pad + insets.getSystemWindowInsetRight(), dp(16) + insets.getSystemWindowInsetBottom());
    return insets.consumeSystemWindowInsets();
   });
-  setContentView(root);
+
+  // Tall layouts scroll on short screens; on tall ones the weight spacer still
+  // pushes the preview and action into the thumb zone.
+  ScrollView page = new ScrollView(this);
+  page.setFillViewport(true);
+  page.setClipToPadding(false);
+  page.setOverScrollMode(View.OVER_SCROLL_NEVER);
+  page.setVerticalScrollBarEnabled(false);
+  page.addView(root, new FrameLayout.LayoutParams(-1, -2));
+  setContentView(page);
 
   LinearLayout top = new LinearLayout(this);
   top.setGravity(Gravity.CENTER_VERTICAL);
@@ -160,19 +183,35 @@ public final class MainActivity extends Activity {
   settingsButton.setLetterSpacing(0.18f);
   settingsButton.setGravity(Gravity.CENTER_VERTICAL);
   settingsButton.setPadding(dp(12), dp(12), 0, dp(12));
+  settingsButton.setMinHeight(dp(48));
   settingsButton.setClickable(true);
   settingsButton.setFocusable(true);
-  settingsButton.setOnClickListener(v -> showSettings());
+  settingsButton.setOnClickListener(v -> { haptic(); showSettings(); });
   top.addView(settingsButton);
 
   pill = text("", 12.5f, MUTED, medium());
   pill.setLetterSpacing(0.01f);
-  pill.setClickable(true);
-  pill.setFocusable(true);
-  pill.setOnClickListener(v -> showSettings());
+  pill.setPadding(0, dp(8), dp(2), dp(8));
+
+  LinearLayout statusRow = new LinearLayout(this);
+  statusRow.setGravity(Gravity.CENTER_VERTICAL);
+  statusRow.setMinimumHeight(dp(46));
+  statusRow.setClickable(true);
+  statusRow.setFocusable(true);
+  statusRow.setOnClickListener(v -> { haptic(); showSettings(); });
   LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(-1, -2);
-  pillLp.topMargin = dp(3);
-  root.addView(pill, pillLp);
+  pillLp.topMargin = dp(2);
+  root.addView(statusRow, pillLp);
+
+  statusDot = new View(this);
+  statusDot.setBackground(shape(MUTED, 4, 0));
+  LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(7), dp(7));
+  dotLp.rightMargin = dp(9);
+  statusRow.addView(statusDot, dotLp);
+  statusRow.addView(pill, new LinearLayout.LayoutParams(0, -2, 1));
+  TextView statusChevron = text("›", 18, MUTED, null);
+  statusChevron.setPadding(dp(8), 0, 0, 0);
+  statusRow.addView(statusChevron);
 
   LinearLayout labelRow = new LinearLayout(this);
   labelRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -194,6 +233,11 @@ public final class MainActivity extends Activity {
   gaugeLp.topMargin = dp(2);
   root.addView(gaugeWrap, gaugeLp);
 
+  gaugeWrap.setClickable(true);
+  gaugeWrap.setFocusable(true);
+  gaugeWrap.setContentDescription(getString(R.string.telem_speed));
+  gaugeWrap.setOnClickListener(v -> showLive());
+
   speedGauge = new SpeedGauge(this);
   speedGauge.colors(ACCENT, BORDER, BORDER_STRONG);
   gaugeWrap.addView(speedGauge, new FrameLayout.LayoutParams(-1, -1));
@@ -206,7 +250,12 @@ public final class MainActivity extends Activity {
   speedValue.setIncludeFontPadding(false);
   speedValue.setGravity(Gravity.CENTER);
   speedValue.setLetterSpacing(-0.01f);
+  speedValue.setMinWidth(dp(150));
   gaugeCenter.addView(speedValue);
+  speedGauge.setListener(value -> {
+   String next = String.valueOf(Math.max(0, Math.round(value)));
+   if (!next.contentEquals(speedValue.getText())) speedValue.setText(next);
+  });
 
   TextView unit = text(upper(getString(R.string.unit_kmh)), 11, MUTED, medium());
   unit.setLetterSpacing(0.22f);
@@ -228,27 +277,47 @@ public final class MainActivity extends Activity {
   statsDivider(stats);
   tripValue = statCell(stats, getString(R.string.telem_total), "—");
 
-  gpsButton = new Btn(PRIMARY);
-  gpsButton.root.setOnClickListener(v -> onGpsClick());
-  LinearLayout.LayoutParams gpsLp = new LinearLayout.LayoutParams(-1, dp(76));
-  gpsLp.topMargin = dp(22);
-  root.addView(gpsButton.root, gpsLp);
+  // Push the action into the thumb zone: the preview and CTA live at the bottom.
+  View middle = new View(this);
+  root.addView(middle, new LinearLayout.LayoutParams(-1, 0, 1));
 
   View divider = new View(this);
   divider.setBackgroundColor(BORDER);
   LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(-1, dp(1));
-  divLp.topMargin = dp(24);
+  divLp.topMargin = dp(16);
   root.addView(divider, divLp);
 
-  heroEyebrow = text(upper(getString(R.string.hero_eyebrow)), 10, MUTED, medium());
+  // A physical-looking preview of the scooter TFT: same hierarchy as the real screen.
+  previewCard = vertical();
+  previewCard.setPadding(dp(16), dp(13), dp(16), dp(13));
+  previewCard.setMinimumHeight(dp(124));
+  previewCard.setBackground(shape(SURFACE, 18, BORDER));
+  LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(-1, -2);
+  previewLp.topMargin = dp(14);
+  root.addView(previewCard, previewLp);
+  LinearLayout preview = previewCard;
+
+  LinearLayout previewHead = new LinearLayout(this);
+  previewHead.setGravity(Gravity.CENTER_VERTICAL);
+  preview.addView(previewHead, new LinearLayout.LayoutParams(-1, -2));
+
+  heroEyebrow = text(upper(getString(R.string.hero_eyebrow)), 9.5f, MUTED, medium());
   heroEyebrow.setLetterSpacing(0.2f);
-  addTo(root, heroEyebrow, 16);
+  previewHead.addView(heroEyebrow, new LinearLayout.LayoutParams(0, -2, 1));
+
+  previewState = text("", 9.5f, MUTED, medium());
+  previewState.setLetterSpacing(0.14f);
+  previewState.setGravity(Gravity.END);
+  previewHead.addView(previewState);
 
   LinearLayout navRow = new LinearLayout(this);
   navRow.setGravity(Gravity.CENTER_VERTICAL);
+  navRow.setClickable(true);
+  navRow.setFocusable(true);
+  navRow.setOnClickListener(v -> { haptic(); openMaps(); });
   LinearLayout.LayoutParams navRowLp = new LinearLayout.LayoutParams(-1, -2);
-  navRowLp.topMargin = dp(10);
-  root.addView(navRow, navRowLp);
+  navRowLp.topMargin = dp(12);
+  preview.addView(navRow, navRowLp);
 
   heroArrow = new TurnIcon(this);
   navRow.addView(heroArrow, new LinearLayout.LayoutParams(dp(50), dp(50)));
@@ -258,7 +327,7 @@ public final class MainActivity extends Activity {
   navTextLp.leftMargin = dp(16);
   navRow.addView(navText, navTextLp);
 
-  heroDistance = text("", 24, TEXT, display());
+  heroDistance = text("", 25, TEXT, display());
   heroDistance.setIncludeFontPadding(false);
   navText.addView(heroDistance);
 
@@ -270,14 +339,14 @@ public final class MainActivity extends Activity {
   heroMeta.setMaxLines(2);
   addTo(navText, heroMeta, 3);
 
-  heroProvider = text("", 10.5f, MUTED, medium());
+  heroProvider = text("", 10, MUTED, medium());
   heroProvider.setLetterSpacing(0.06f);
   heroProvider.setMaxLines(1);
-  addTo(root, heroProvider, 10);
+  addTo(preview, heroProvider, 9);
 
   quickTips = vertical();
   LinearLayout.LayoutParams qtLp = new LinearLayout.LayoutParams(-1, -2);
-  qtLp.topMargin = dp(16);
+  qtLp.topMargin = dp(12);
   root.addView(quickTips, qtLp);
   TextView tipsTitle = text(upper(getString(R.string.intro_how_title)), 9, MUTED, medium());
   tipsTitle.setLetterSpacing(0.18f);
@@ -286,15 +355,30 @@ public final class MainActivity extends Activity {
   quickTips.addView(tipRow("2", getString(R.string.intro_how_2)));
   quickTips.addView(tipRow("3", getString(R.string.intro_how_3)));
 
-  View middle = new View(this);
-  root.addView(middle, new LinearLayout.LayoutParams(-1, 0, 1));
+  gpsButton = new Btn(PRIMARY);
+  gpsButton.root.setOnClickListener(v -> onGpsClick());
+  gpsButton.root.setOnLongClickListener(v -> {
+   haptic();
+   if (ConnectService.connected) showSettings();
+   else showScan();
+   return true;
+  });
+  LinearLayout.LayoutParams gpsLp = new LinearLayout.LayoutParams(-1, dp(76));
+  gpsLp.topMargin = dp(14);
+  root.addView(gpsButton.root, gpsLp);
 
   TextView footer = text(getString(R.string.about_disclaimer), 10, MUTED, null);
   footer.setAlpha(.7f);
   footer.setMaxLines(2);
   LinearLayout.LayoutParams footLp = new LinearLayout.LayoutParams(-1, -2);
-  footLp.topMargin = dp(12);
+  footLp.topMargin = dp(10);
   root.addView(footer, footLp);
+
+  for (int i = 0; i < root.getChildCount(); i++) {
+   View child = root.getChildAt(i);
+   if (child != null) entrance.add(child);
+  }
+  playEntrance();
  }
 
  private View tipRow(String number, String textValue) {
@@ -337,6 +421,7 @@ public final class MainActivity extends Activity {
  }
 
  private void onGpsClick() {
+  haptic();
   if (ConnectService.connected) {
    ConnectService.arm(!ConnectService.armed);
    render();
@@ -348,6 +433,25 @@ public final class MainActivity extends Activity {
   }
   if (hasLast()) connect(lastAddress(), lastName(), false);
   else showScan();
+ }
+
+ private void setArrow(int icon, int color) {
+  if (icon == shownArrow) {
+   heroArrow.set(icon, color);
+   return;
+  }
+  shownArrow = icon;
+  if (icon < 0 || !animationsEnabled()) {
+   heroArrow.set(icon, color);
+   return;
+  }
+  heroArrow.animate().cancel();
+  heroArrow.animate().alpha(.35f).scaleX(.94f).scaleY(.94f).setDuration(80)
+   .setInterpolator(easeOut()).withEndAction(() -> {
+    heroArrow.set(icon, color);
+    heroArrow.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(150)
+     .setInterpolator(easeOut()).start();
+   }).start();
  }
 
  private void render() {
@@ -363,25 +467,30 @@ public final class MainActivity extends Activity {
   if (connected) {
    pill.setText(battery >= 0 ? getString(R.string.status_connected, model, battery)
     : getString(R.string.status_connected_unknown, model));
-   pill.setTextColor(ACCENT);
+   tint(pill, ACCENT);
    pill.setBackground(null);
   } else if (state == ConnectService.PAIRING) {
    pill.setText(R.string.status_pairing_press);
-   pill.setTextColor(WARN);
+   tint(pill, WARN);
    pill.setBackground(null);
   } else if (state == ConnectService.CONNECTING || retrying) {
    pill.setText(R.string.status_connecting);
-   pill.setTextColor(WARN);
+   tint(pill, WARN);
    pill.setBackground(null);
   } else if (state == ConnectService.ERROR) {
    pill.setText(R.string.status_error);
-   pill.setTextColor(DANGER);
+   tint(pill, DANGER);
    pill.setBackground(null);
   } else {
    pill.setText(R.string.status_offline);
-   pill.setTextColor(MUTED);
+   tint(pill, MUTED);
    pill.setBackground(null);
   }
+
+  if (connected) setStatusDot(ACCENT, false);
+  else if (state == ConnectService.PAIRING || state == ConnectService.CONNECTING || retrying) setStatusDot(WARN, true);
+  else if (state == ConnectService.ERROR) setStatusDot(DANGER, false);
+  else setStatusDot(MUTED, false);
 
   // Big glove-friendly GPS button.
   if (!connected) {
@@ -406,10 +515,10 @@ public final class MainActivity extends Activity {
   // Speed is the headline; range is labelled so the two numbers can't be confused.
   boolean fresh = telemetry != null && System.currentTimeMillis() - telemetry.ts < 15000;
   boolean speedKnown = fresh && telemetry.speedKmh() >= 0;
-  speedValue.setText(speedKnown ? String.valueOf(Math.max(0, Math.round(telemetry.speedKmh()))) : "0");
-  speedValue.setTextColor(speedKnown ? TEXT : MUTED);
+  tint(speedValue, speedKnown ? TEXT : MUTED);
   speedGauge.setSpeed(speedKnown ? (float) telemetry.speedKmh() : 0f);
   batteryValue.setText(fresh && battery >= 0 ? battery + "%" : "—");
+  tint(batteryValue, fresh && battery >= 0 && battery <= 15 ? DANGER : TEXT);
   rangeValue.setText(!fresh || telemetry.rangeKm() < 0 ? "—" : formatKm(telemetry.rangeKm()));
   tripValue.setText(!fresh || telemetry.tripKm() < 0 ? "—" : formatKm(telemetry.tripKm()));
 
@@ -424,7 +533,14 @@ public final class MainActivity extends Activity {
   quickTips.setVisibility(!live && !hasLast() ? View.VISIBLE : View.GONE);
 
   heroEyebrow.setText(R.string.hero_eyebrow);
-  heroEyebrow.setTextColor(live ? ACCENT : MUTED);
+  tint(heroEyebrow, live ? ACCENT : MUTED);
+  previewState.setText(upper(live ? getString(R.string.preview_live)
+   : connected ? getString(R.string.preview_idle) : getString(R.string.preview_off)));
+  tint(previewState, live ? ACCENT : MUTED);
+  if (previewLit != live) {
+   previewLit = live;
+   previewCard.setBackground(shape(SURFACE, 18, live ? 0x66FF1B12 : BORDER));
+  }
 
   if (manual) {
    heroArrow.set(-1, ACCENT);
@@ -432,37 +548,37 @@ public final class MainActivity extends Activity {
    heroRoad.setText(R.string.hero_manual);
    heroMeta.setText(R.string.advanced_mode);
    heroProvider.setText(R.string.google_maps_ready);
-   heroProvider.setTextColor(MUTED);
+   tint(heroProvider, MUTED);
   } else if (!connected) {
    heroArrow.set(-1, MUTED);
    heroDistance.setText("");
    heroRoad.setText(R.string.hero_connect);
    heroMeta.setText(R.string.hero_connect_sub);
    heroProvider.setText(state == ConnectService.ERROR && !retrying ? getString(R.string.status_error) : "");
-   heroProvider.setTextColor(DANGER);
+   tint(heroProvider, DANGER);
   } else if (!listener) {
    heroArrow.set(-1, WARN);
    heroDistance.setText("");
    heroRoad.setText(R.string.notifications_off);
    heroMeta.setText(R.string.notifications_off_sub);
    heroProvider.setText(R.string.google_maps_off);
-   heroProvider.setTextColor(WARN);
+   tint(heroProvider, WARN);
   } else if (!ConnectService.armed) {
    heroArrow.set(-1, MUTED);
    heroDistance.setText("");
    heroRoad.setText(R.string.hero_paused);
    heroMeta.setText(R.string.hero_paused_sub);
    heroProvider.setText(R.string.google_maps_ready);
-   heroProvider.setTextColor(MUTED);
+   tint(heroProvider, MUTED);
   } else if (sample == null) {
    heroArrow.set(-1, MUTED);
    heroDistance.setText("");
    heroRoad.setText(R.string.hero_waiting);
    heroMeta.setText(R.string.hero_waiting_sub);
    heroProvider.setText(R.string.google_maps_ready);
-   heroProvider.setTextColor(MUTED);
+   tint(heroProvider, MUTED);
   } else {
-   heroArrow.set(sample.icon, arrowColor);
+   setArrow(sample.icon, arrowColor);
    heroDistance.setText(sample.step <= 0 ? getString(R.string.hero_now) : formatDistance(sample.step));
    heroRoad.setText(sample.road == null || sample.road.isEmpty() ? getString(R.string.hero_follow) : sample.road);
    int minutes = Math.max(1, (sample.seconds + 59) / 60);
@@ -470,7 +586,7 @@ public final class MainActivity extends Activity {
     ? getString(R.string.hero_minutes, minutes)
     : getString(R.string.hero_remaining, formatKm(sample.remaining / 1000.0), minutes));
    heroProvider.setText(R.string.google_maps_live);
-   heroProvider.setTextColor(ACCENT);
+   tint(heroProvider, ACCENT);
   }
 
   heroDistance.setTextColor(TEXT);
@@ -480,6 +596,28 @@ public final class MainActivity extends Activity {
   if (connected != wasConnected) {
    wasConnected = connected;
    if (connected) ConnectService.log("UI: scooter connected.");
+  }
+ }
+
+ private void setStatusDot(int color, boolean pulse) {
+  if (statusDot == null) return;
+  if (statusDotColor != color) {
+   statusDotColor = color;
+   statusDot.setBackground(shape(color, 4, 0));
+  }
+  boolean animate = pulse && animationsEnabled();
+  if (animate && pulseAnim == null) {
+   pulseAnim = ValueAnimator.ofFloat(1f, .3f);
+   pulseAnim.setDuration(760);
+   pulseAnim.setRepeatMode(ValueAnimator.REVERSE);
+   pulseAnim.setRepeatCount(ValueAnimator.INFINITE);
+   pulseAnim.setInterpolator(new PathInterpolator(.4f, 0f, .6f, 1f));
+   pulseAnim.addUpdateListener(a -> statusDot.setAlpha((float) a.getAnimatedValue()));
+   pulseAnim.start();
+  } else if (!animate && pulseAnim != null) {
+   pulseAnim.cancel();
+   pulseAnim = null;
+   statusDot.setAlpha(1f);
   }
  }
 
@@ -519,8 +657,7 @@ public final class MainActivity extends Activity {
   nlp.topMargin = dp(16);
   body.addView(note, nlp);
 
-  AlertDialog dialog = new AlertDialog.Builder(this).setCustomTitle(dialogTitle(getString(R.string.live_title)))
-   .setView(body).setNegativeButton(R.string.close, null).create();
+  Sheet dialog = new Sheet(this, getString(R.string.live_title), body, getString(R.string.close), look());
   Runnable update = () -> {
    NinebotClient.Telemetry t = ConnectService.telemetry;
    speed.setText(t == null || t.speedKmh() < 0 ? "—" : String.valueOf(Math.round(t.speedKmh())));
@@ -588,20 +725,17 @@ public final class MainActivity extends Activity {
   settingsRow(body, getString(R.string.adv_title), getString(R.string.settings_group_advanced_sub), this::showSettingsAdvanced);
   settingsRow(body, getString(R.string.about_title), getString(R.string.settings_group_about_sub), this::showSettingsAbout);
 
-  new AlertDialog.Builder(this)
-   .setCustomTitle(dialogTitle(getString(R.string.settings)))
-   .setView(wrapScroll(body))
-   .setNegativeButton(R.string.close, null)
-   .show();
+  showSheet(getString(R.string.settings), body, getString(R.string.close));
  }
 
  private void settingsRow(LinearLayout parent, String title, String sub, Runnable action) {
   LinearLayout row = new LinearLayout(this);
   row.setGravity(Gravity.CENTER_VERTICAL);
-  row.setPadding(0, dp(16), 0, dp(16));
+  row.setPadding(dp(6), dp(16), dp(6), dp(16));
+  row.setBackground(pressable(0x00000000, 12, 0, TEXT));
   row.setClickable(true);
   row.setFocusable(true);
-  row.setOnClickListener(v -> action.run());
+  row.setOnClickListener(v -> { haptic(); action.run(); });
   LinearLayout texts = vertical();
   row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
   texts.addView(text(title, 16, TEXT, medium()));
@@ -616,12 +750,24 @@ public final class MainActivity extends Activity {
  }
 
  private void sheet(int titleRes, LinearLayout body) {
-  body.setPadding(dp(20), dp(8), dp(20), dp(4));
-  new AlertDialog.Builder(this)
-   .setCustomTitle(dialogTitle(getString(titleRes)))
-   .setView(wrapScroll(body))
-   .setNegativeButton(R.string.close, null)
-   .show();
+  body.setPadding(dp(20), dp(8), dp(20), dp(6));
+  showSheet(getString(titleRes), body, getString(R.string.close));
+ }
+
+ private void showSheet(String title, View body, String closeLabel) {
+  new Sheet(this, title, body, closeLabel, look()).show();
+ }
+
+ private Sheet.Look look() {
+  Sheet.Look l = new Sheet.Look();
+  l.surface = SURFACE;
+  l.surface2 = SURFACE2;
+  l.border = BORDER;
+  l.text = TEXT;
+  l.muted = MUTED;
+  l.display = display();
+  l.medium = medium();
+  return l;
  }
 
  private void showSettingsScooter() {
@@ -717,27 +863,44 @@ public final class MainActivity extends Activity {
    DisplayState.load(MainActivity.this);
   });
   addTo(body, musicRow, 8);
-  TextView durLabel = text(getString(R.string.display_duration_sub, dur[0]), 12, MUTED, null);
-  addTo(body, durLabel, 10);
   LinearLayout durRow = new LinearLayout(this);
   durRow.setGravity(Gravity.CENTER_VERTICAL);
+  durRow.setPadding(0, dp(14), 0, dp(2));
   body.addView(durRow);
+  LinearLayout durTexts = vertical();
+  durRow.addView(durTexts, new LinearLayout.LayoutParams(0, -2, 1));
+  durTexts.addView(text(getString(R.string.display_duration_title), 14, TEXT, medium()));
+  TextView durLabel = text(getString(R.string.display_duration_sub, dur[0]), 11.5f, MUTED, null);
+  durLabel.setMaxLines(2);
+  addTo(durTexts, durLabel, 2);
+
+  TextView value = text(dur[0] + " s", 14, TEXT, medium());
+  value.setGravity(Gravity.CENTER);
+  value.setMinWidth(dp(44));
+  value.setPadding(dp(4), 0, dp(4), 0);
+
+  Runnable refreshDuration = () -> {
+   durLabel.setText(getString(R.string.display_duration_sub, dur[0]));
+   value.setText(dur[0] + " s");
+  };
   TextView minus = smallAction("−", () -> {
    dur[0] = DisplayState.clampSeconds(dur[0] - 1);
    dprefs.edit().putInt("notif_seconds", dur[0]).apply();
    DisplayState.load(MainActivity.this);
-   durLabel.setText(getString(R.string.display_duration_sub, dur[0]));
+   refreshDuration.run();
   });
   TextView plus = smallAction("+", () -> {
    dur[0] = DisplayState.clampSeconds(dur[0] + 1);
    dprefs.edit().putInt("notif_seconds", dur[0]).apply();
    DisplayState.load(MainActivity.this);
-   durLabel.setText(getString(R.string.display_duration_sub, dur[0]));
+   refreshDuration.run();
   });
-  durRow.addView(minus);
-  View spacer = new View(this);
-  durRow.addView(spacer, new LinearLayout.LayoutParams(dp(8), 1));
-  durRow.addView(plus);
+  LinearLayout stepper = new LinearLayout(this);
+  stepper.setGravity(Gravity.CENTER_VERTICAL);
+  stepper.addView(minus);
+  stepper.addView(value);
+  stepper.addView(plus);
+  durRow.addView(stepper);
 
   sheet(R.string.display_title, body);
  }
@@ -754,9 +917,10 @@ public final class MainActivity extends Activity {
    boolean selected = code.equals(current);
    LinearLayout row = new LinearLayout(this);
    row.setGravity(Gravity.CENTER_VERTICAL);
-   row.setPadding(dp(2), dp(14), dp(2), dp(14));
+   row.setPadding(dp(6), dp(14), dp(6), dp(14));
+   row.setBackground(pressable(0x00000000, 12, 0, TEXT));
    row.setClickable(true);
-   row.setOnClickListener(v -> setLanguage(code));
+   row.setOnClickListener(v -> { haptic(); setLanguage(code); });
    TextView name = text(label, 16, selected ? ACCENT : TEXT, selected ? medium() : null);
    row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
    if (selected) row.addView(text("✓", 15, ACCENT, medium()));
@@ -851,7 +1015,9 @@ public final class MainActivity extends Activity {
  private void permissionRow(LinearLayout parent, String title, String sub, boolean granted, String action, Runnable run) {
   LinearLayout row = new LinearLayout(this);
   row.setGravity(Gravity.CENTER_VERTICAL);
-  row.setPadding(0, dp(8), 0, dp(8));
+  row.setPadding(dp(6), dp(8), dp(6), dp(8));
+  row.setBackground(pressable(0x00000000, 12, 0, TEXT));
+  row.setClickable(true);
   parent.addView(row);
   LinearLayout texts = vertical();
   row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
@@ -885,8 +1051,7 @@ public final class MainActivity extends Activity {
   addCell(actions, button(getString(R.string.scan_show_all), TONAL, () -> { showAll = true; startScan(); }));
   addTo(body, text(getString(R.string.scan_hint), 12, MUTED, null), 10);
 
-  scanDialog = new AlertDialog.Builder(this).setCustomTitle(dialogTitle(getString(R.string.scan_title))).setView(wrapScroll(body))
-   .setNegativeButton(R.string.cancel, null).create();
+  scanDialog = new Sheet(this, getString(R.string.scan_title), body, getString(R.string.cancel), look());
   scanDialog.setOnShowListener(d -> startScan());
   scanDialog.setOnDismissListener(d -> { stopScan(); scanDialog = null; });
   scanDialog.show();
@@ -1101,11 +1266,10 @@ public final class MainActivity extends Activity {
  }
 
  private void showPrivacy() {
-  new AlertDialog.Builder(this)
-   .setTitle(R.string.action_privacy)
-   .setMessage(R.string.privacy_body)
-   .setPositiveButton(R.string.close, null)
-   .show();
+  LinearLayout body = vertical();
+  body.setPadding(dp(20), dp(4), dp(20), dp(4));
+  addTo(body, text(getString(R.string.privacy_body), 13.5f, MUTED, null), 0);
+  showSheet(getString(R.string.action_privacy), body, getString(R.string.close));
  }
 
  private void confirmNotificationAccess() {
@@ -1312,17 +1476,13 @@ public final class MainActivity extends Activity {
 
  private void showIntroGuideDialog() {
   LinearLayout body = vertical();
-  body.setPadding(dp(20), dp(8), dp(20), dp(4));
-  body.addView(text(getString(R.string.intro_how_title), 23, TEXT, display()));
-  addTo(body, howCard("1", getString(R.string.guide_1_title), getString(R.string.intro_how_1)), 16);
+  body.setPadding(dp(20), dp(4), dp(20), dp(4));
+  addTo(body, howCard("1", getString(R.string.guide_1_title), getString(R.string.intro_how_1)), 8);
   addTo(body, howCard("2", getString(R.string.guide_2_title), getString(R.string.intro_how_2)), 10);
   addTo(body, howCard("3", getString(R.string.guide_3_title), getString(R.string.intro_how_3)), 10);
   addTo(body, howCard("4", getString(R.string.display_title), getString(R.string.display_note)), 10);
   addTo(body, howCard("!", getString(R.string.guide_warn_title), getString(R.string.guide_warn_body)), 10);
-  new AlertDialog.Builder(this)
-   .setView(wrapScroll(body))
-   .setPositiveButton(R.string.close, null)
-   .show();
+  showSheet(getString(R.string.intro_how_title), body, getString(R.string.close));
  }
 
  private interface BoolAction { void run(boolean value); }
@@ -1384,10 +1544,14 @@ public final class MainActivity extends Activity {
  private TextView smallAction(String label, Runnable action) {
   TextView t = text(label, 18, ACCENT, display());
   t.setGravity(Gravity.CENTER);
-  t.setPadding(dp(14), dp(6), dp(14), dp(6));
-  t.setBackground(shape(ACCENT_SOFT, 10, 0));
+  t.setIncludeFontPadding(false);
+  t.setBackground(pressable(SURFACE2, 12, BORDER, TEXT));
   t.setClickable(true);
-  t.setOnClickListener(v -> action.run());
+  t.setFocusable(true);
+  t.setOnClickListener(v -> { haptic(); action.run(); });
+  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
+  lp.rightMargin = dp(2);
+  t.setLayoutParams(lp);
   return t;
  }
 
@@ -1473,10 +1637,35 @@ public final class MainActivity extends Activity {
    lp.topMargin = dp(4);
    root.addView(sub, lp);
    this.style(style);
+   root.setOnTouchListener((v, event) -> {
+    int action = event.getActionMasked();
+    if (action == MotionEvent.ACTION_DOWN) {
+     if (animationsEnabled()) v.animate().scaleX(.97f).scaleY(.97f)
+      .setDuration(120).setInterpolator(easeOut()).start();
+    } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+     if (animationsEnabled()) v.animate().scaleX(1f).scaleY(1f)
+      .setDuration(160).setInterpolator(easeOut()).start();
+    }
+    return false;
+   });
   }
 
   void set(String titleText, String subText) {
-   title.setText(titleText == null ? "" : titleText.toUpperCase(Locale.getDefault()));
+   String next = titleText == null ? "" : titleText.toUpperCase(Locale.getDefault());
+   if (!next.contentEquals(title.getText())) {
+    title.animate().cancel();
+    if (animationsEnabled() && title.getAlpha() > .95f) {
+     title.animate().alpha(0f).translationY(-dp(5)).setDuration(90)
+      .setInterpolator(easeOut()).withEndAction(() -> {
+       title.setText(next);
+       title.setTranslationY(dp(5));
+       title.animate().alpha(1f).translationY(0f).setDuration(150)
+        .setInterpolator(easeOut()).start();
+      }).start();
+    } else {
+     title.setText(next);
+    }
+   }
    sub.setText(subText);
   }
 
@@ -1492,6 +1681,54 @@ public final class MainActivity extends Activity {
    sub.setAlpha(style == PRIMARY ? .92f : 1f);
    root.setBackground(pressable(fill, 20, line, fg));
   }
+ }
+
+ private static boolean animationsEnabled() {
+  return ValueAnimator.areAnimatorsEnabled();
+ }
+
+ private static PathInterpolator easeOut() {
+  return new PathInterpolator(0.23f, 1f, 0.32f, 1f);
+ }
+
+ private void playEntrance() {
+  if (!animationsEnabled()) return;
+  int index = 0;
+  for (View v : entrance) {
+   if (v == null || v.getVisibility() == View.GONE) continue;
+   float endAlpha = v.getAlpha();
+   v.setAlpha(0f);
+   v.setTranslationY(dp(10));
+   v.animate().alpha(endAlpha).translationY(0f)
+    .setStartDelay(Math.min(index * 26L, 240L))
+    .setDuration(300)
+    .setInterpolator(easeOut())
+    .start();
+   index++;
+  }
+  entrance.clear();
+ }
+
+ private void tint(TextView view, int color) {
+  if (view == null) return;
+  if (view.getCurrentTextColor() == color) return;
+  if (!animationsEnabled()) { view.setTextColor(color); return; }
+  Object tag = view.getTag();
+  if (tag instanceof Integer && (Integer) tag == color) return;
+  view.setTag(color);
+  ValueAnimator previous = tintAnims.remove(view);
+  if (previous != null) previous.cancel();
+  ValueAnimator animator = ValueAnimator.ofObject(new ArgbEvaluator(), view.getCurrentTextColor(), color);
+  tintAnims.put(view, animator);
+  animator.setDuration(220);
+  animator.setInterpolator(easeOut());
+  animator.addUpdateListener(a -> view.setTextColor((int) a.getAnimatedValue()));
+  animator.start();
+ }
+
+ private void haptic() {
+  try { getWindow().getDecorView().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
+  catch (Exception ignored) {}
  }
 
  private void palette() {

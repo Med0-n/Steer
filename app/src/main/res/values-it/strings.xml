@@ -201,13 +201,13 @@ Consenti Bluetooth, accesso notifiche e disattiva l\'ottimizzazione batteria.</s
     <string name="display_filter_title">Filtro notifiche</string>
     <string name="display_filter_all">Tutte le app</string>
     <string name="display_filter_msg">Solo messaggi</string>
-    <string name="display_filter_allow">Solo app selezionate</string>
-    <string name="display_filter_sub">Tocca per cambiare. In modalità app selezionate, attiva sotto.</string>
-    <string name="display_filter_none">Nessuna app vista. Ricevi prima una notifica.</string>
-    <string name="display_filter_load_apps">Mostra app del telefono</string>
+    <string name="display_filter_sub">Tocca per passare tra tutte le app e solo messaggi.</string>
     <string name="settings_group_scooter_sub">Accoppiamento, permessi, chiave</string>
     <string name="settings_group_display_sub">Notifiche, musica, durata</string>
     <string name="settings_group_language_sub">Lingua dell\'app</string>
     <string name="settings_group_advanced_sub">Log, diagnostica, test manuale</string>
     <string name="settings_group_about_sub">Guida, privacy, ripristino</string>
+    <string name="preview_live">Live</string>
+    <string name="preview_idle">In attesa</string>
+    <string name="preview_off">Offline</string>
 </resources>
