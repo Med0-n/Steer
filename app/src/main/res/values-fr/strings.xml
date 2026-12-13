@@ -210,4 +210,18 @@ Autorise le Bluetooth, l\'accès aux notifications et désactive l\'optimisation
     <string name="preview_live">En direct</string>
     <string name="preview_idle">En attente</string>
     <string name="preview_off">Hors ligne</string>
+    <string name="hero_section_live">EN ROUTE</string>
+    <string name="hero_section_range">AUTONOMIE</string>
+    <string name="hero_label_left">TEMPS RESTANT</string>
+    <string name="hero_label_range">AUTONOMIE ESTIMÉE</string>
+    <string name="hero_label_battery">NIVEAU DE BATTERIE</string>
+    <string name="hero_sub_arrival">Arrivée %1$s • %2$s km restants</string>
+    <string name="hero_sub_left">%1$s km restants</string>
+    <string name="hero_sub_eta">Arrivée %1$s</string>
+    <string name="hero_sub_range">Batterie %1$d%%</string>
+    <string name="hero_sub_no_range">Autonomie non exposée par cette trottinette</string>
+    <string name="hero_sub_wait">En attente des données de la trottinette</string>
+    <string name="hero_sub_pair">Appaire la trottinette pour l\'autonomie</string>
+    <string name="hero_battery_low">BATTERIE FAIBLE — RENTRE BIENTÔT</string>
+    <string name="unit_min">min</string>
 </resources>

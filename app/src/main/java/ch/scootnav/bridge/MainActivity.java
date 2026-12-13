@@ -70,15 +70,19 @@ public final class MainActivity extends Activity {
   public void run() { render(); handler.postDelayed(this, 1000); }
  };
 
- private TextView pill, settingsButton, speedValue, batteryValue, rangeValue, tripValue,
-  heroEyebrow, heroDistance, heroRoad, heroMeta, heroProvider, previewState;
+ private TextView pill, settingsButton, heroValue, heroUnit, heroSub, heroMargin, heroSection,
+  speedValue, batteryValue, tempValue, heroEyebrow, heroDistance, heroRoad, heroMeta, heroProvider, previewState;
  private View statusDot;
  private LinearLayout previewCard;
- private boolean previewLit;
+ private int previewStroke = 0xFF262A2E;
+ private ValueAnimator previewAnim;
  private int statusDotColor;
  private ValueAnimator pulseAnim;
  private TurnIcon heroArrow;
- private SpeedGauge speedGauge;
+ private RangeRing rangeRing;
+ private FrameLayout gaugeWrap;
+ private int routeBase = -1;
+ private boolean heroLive;
  private LinearLayout quickTips;
  private int shownArrow = Integer.MIN_VALUE;
  private Btn gpsButton;
@@ -154,21 +158,35 @@ public final class MainActivity extends Activity {
  private void buildUi() {
   LinearLayout root = vertical();
   int pad = dp(22);
-  root.setOnApplyWindowInsetsListener((view, insets) -> {
-   view.setPadding(pad + insets.getSystemWindowInsetLeft(), dp(12) + insets.getSystemWindowInsetTop(),
-    pad + insets.getSystemWindowInsetRight(), dp(16) + insets.getSystemWindowInsetBottom());
-   return insets.consumeSystemWindowInsets();
-  });
 
-  // Tall layouts scroll on short screens; on tall ones the weight spacer still
-  // pushes the preview and action into the thumb zone.
+  // The primary action stays pinned in the thumb zone while the content
+  // scrolls behind a soft fade — no reaching, no hunting on short phones.
+  FrameLayout frame = new FrameLayout(this);
   ScrollView page = new ScrollView(this);
   page.setFillViewport(true);
   page.setClipToPadding(false);
   page.setOverScrollMode(View.OVER_SCROLL_NEVER);
   page.setVerticalScrollBarEnabled(false);
   page.addView(root, new FrameLayout.LayoutParams(-1, -2));
-  setContentView(page);
+  frame.addView(page, new FrameLayout.LayoutParams(-1, -1));
+
+  LinearLayout dock = new LinearLayout(this);
+  dock.setOrientation(LinearLayout.VERTICAL);
+  GradientDrawable fade = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+   new int[]{0x000B0C0D, BG});
+  dock.setBackground(fade);
+  frame.addView(dock, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+
+  frame.setOnApplyWindowInsetsListener((view, insets) -> {
+   int left = pad + insets.getSystemWindowInsetLeft();
+   int right = pad + insets.getSystemWindowInsetRight();
+   int bottom = dp(10) + insets.getSystemWindowInsetBottom();
+   root.setPadding(left, dp(12) + insets.getSystemWindowInsetTop(), right,
+    dp(16) + insets.getSystemWindowInsetBottom() + dp(86));
+   dock.setPadding(left, dp(10), right, bottom);
+   return insets.consumeSystemWindowInsets();
+  });
+  setContentView(frame);
 
   LinearLayout top = new LinearLayout(this);
   top.setGravity(Gravity.CENTER_VERTICAL);
@@ -180,10 +198,11 @@ public final class MainActivity extends Activity {
   top.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
 
   settingsButton = text(upper(getString(R.string.settings)), 10.5f, MUTED, medium());
-  settingsButton.setLetterSpacing(0.18f);
-  settingsButton.setGravity(Gravity.CENTER_VERTICAL);
+  settingsButton.setLetterSpacing(0.14f);
+  settingsButton.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
   settingsButton.setPadding(dp(12), dp(12), 0, dp(12));
   settingsButton.setMinHeight(dp(48));
+  settingsButton.setMaxLines(2);
   settingsButton.setClickable(true);
   settingsButton.setFocusable(true);
   settingsButton.setOnClickListener(v -> { haptic(); showSettings(); });
@@ -199,6 +218,7 @@ public final class MainActivity extends Activity {
   statusRow.setClickable(true);
   statusRow.setFocusable(true);
   statusRow.setOnClickListener(v -> { haptic(); showSettings(); });
+  press(statusRow);
   LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(-1, -2);
   pillLp.topMargin = dp(2);
   root.addView(statusRow, pillLp);
@@ -218,17 +238,17 @@ public final class MainActivity extends Activity {
   View rule = new View(this);
   rule.setBackgroundColor(ACCENT);
   labelRow.addView(rule, new LinearLayout.LayoutParams(dp(18), dp(2)));
-  TextView speedLabel = text(upper(getString(R.string.telem_speed)), 10, MUTED, medium());
-  speedLabel.setLetterSpacing(0.2f);
+  heroSection = text(upper(getString(R.string.hero_section_range)), 10, MUTED, medium());
+  heroSection.setLetterSpacing(0.2f);
   LinearLayout.LayoutParams slLabelLp = new LinearLayout.LayoutParams(-2, -2);
   slLabelLp.leftMargin = dp(8);
-  labelRow.addView(speedLabel, slLabelLp);
+  labelRow.addView(heroSection, slLabelLp);
   LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(-1, -2);
   labelLp.topMargin = dp(14);
   root.addView(labelRow, labelLp);
 
   // Gauge + speed
-  FrameLayout gaugeWrap = new FrameLayout(this);
+  gaugeWrap = new FrameLayout(this);
   LinearLayout.LayoutParams gaugeLp = new LinearLayout.LayoutParams(-1, dp(236));
   gaugeLp.topMargin = dp(2);
   root.addView(gaugeWrap, gaugeLp);
@@ -236,33 +256,39 @@ public final class MainActivity extends Activity {
   gaugeWrap.setClickable(true);
   gaugeWrap.setFocusable(true);
   gaugeWrap.setContentDescription(getString(R.string.telem_speed));
-  gaugeWrap.setOnClickListener(v -> showLive());
+  gaugeWrap.setOnClickListener(v -> { haptic(); showLive(); });
+  press(gaugeWrap);
 
-  speedGauge = new SpeedGauge(this);
-  speedGauge.colors(ACCENT, BORDER, BORDER_STRONG);
-  gaugeWrap.addView(speedGauge, new FrameLayout.LayoutParams(-1, -1));
+  rangeRing = new RangeRing(this);
+  rangeRing.colors(ACCENT, BORDER);
+  gaugeWrap.addView(rangeRing, new FrameLayout.LayoutParams(-1, -1));
 
   LinearLayout gaugeCenter = vertical();
   gaugeCenter.setGravity(Gravity.CENTER);
   gaugeWrap.addView(gaugeCenter, new FrameLayout.LayoutParams(-1, -1));
 
-  speedValue = text("0", 64, TEXT, display());
-  speedValue.setIncludeFontPadding(false);
-  speedValue.setGravity(Gravity.CENTER);
-  speedValue.setLetterSpacing(-0.01f);
-  speedValue.setMinWidth(dp(150));
-  gaugeCenter.addView(speedValue);
-  speedGauge.setListener(value -> {
-   String next = String.valueOf(Math.max(0, Math.round(value)));
-   if (!next.contentEquals(speedValue.getText())) speedValue.setText(next);
-  });
+  heroValue = text("·", 56, TEXT, display());
+  heroValue.setIncludeFontPadding(false);
+  heroValue.setGravity(Gravity.CENTER);
+  heroValue.setLetterSpacing(-0.01f);
+  heroValue.setMinWidth(dp(150));
+  LinearLayout.LayoutParams heroValueLp = new LinearLayout.LayoutParams(-2, -2);
+  heroValueLp.topMargin = dp(3);
+  gaugeCenter.addView(heroValue, heroValueLp);
 
-  TextView unit = text(upper(getString(R.string.unit_kmh)), 11, MUTED, medium());
-  unit.setLetterSpacing(0.22f);
-  unit.setGravity(Gravity.CENTER);
-  LinearLayout.LayoutParams unitLp = new LinearLayout.LayoutParams(-2, -2);
-  unitLp.topMargin = dp(2);
-  gaugeCenter.addView(unit, unitLp);
+  heroUnit = text(upper(getString(R.string.unit_km)), 11, MUTED, medium());
+  heroUnit.setLetterSpacing(0.2f);
+  heroUnit.setGravity(Gravity.CENTER);
+  gaugeCenter.addView(heroUnit);
+
+  heroSub = text("", 11.5f, MUTED, null);
+  heroSub.setGravity(Gravity.CENTER);
+  heroSub.setMaxLines(3);
+  LinearLayout.LayoutParams heroSubLp = new LinearLayout.LayoutParams(-2, -2);
+  heroSubLp.topMargin = dp(7);
+  heroSubLp.leftMargin = dp(22);
+  heroSubLp.rightMargin = dp(22);
+  gaugeCenter.addView(heroSub, heroSubLp);
 
   // Ride stats, flat columns separated by hairlines.
   LinearLayout stats = new LinearLayout(this);
@@ -271,11 +297,17 @@ public final class MainActivity extends Activity {
   statsLp.topMargin = dp(8);
   root.addView(stats, statsLp);
 
-  batteryValue = statCell(stats, getString(R.string.telem_battery), "—");
+  speedValue = statCell(stats, getString(R.string.telem_speed), "–");
   statsDivider(stats);
-  rangeValue = statCell(stats, getString(R.string.telem_range), "—");
+  batteryValue = statCell(stats, getString(R.string.telem_battery), "–");
   statsDivider(stats);
-  tripValue = statCell(stats, getString(R.string.telem_total), "—");
+  tempValue = statCell(stats, getString(R.string.telem_temp), "–");
+
+  heroMargin = text("", 9.5f, SUCCESS, medium());
+  heroMargin.setLetterSpacing(0.12f);
+  heroMargin.setGravity(Gravity.CENTER);
+  heroMargin.setVisibility(View.GONE);
+  addTo(root, heroMargin, 8);
 
   // Push the action into the thumb zone: the preview and CTA live at the bottom.
   View middle = new View(this);
@@ -315,6 +347,7 @@ public final class MainActivity extends Activity {
   navRow.setClickable(true);
   navRow.setFocusable(true);
   navRow.setOnClickListener(v -> { haptic(); openMaps(); });
+  press(navRow);
   LinearLayout.LayoutParams navRowLp = new LinearLayout.LayoutParams(-1, -2);
   navRowLp.topMargin = dp(12);
   preview.addView(navRow, navRowLp);
@@ -332,11 +365,11 @@ public final class MainActivity extends Activity {
   navText.addView(heroDistance);
 
   heroRoad = text("", 14.5f, TEXT, medium());
-  heroRoad.setMaxLines(2);
+  heroRoad.setMaxLines(3);
   addTo(navText, heroRoad, 3);
 
   heroMeta = text("", 11.5f, MUTED, null);
-  heroMeta.setMaxLines(2);
+  heroMeta.setMaxLines(3);
   addTo(navText, heroMeta, 3);
 
   heroProvider = text("", 10, MUTED, medium());
@@ -363,13 +396,11 @@ public final class MainActivity extends Activity {
    else showScan();
    return true;
   });
-  LinearLayout.LayoutParams gpsLp = new LinearLayout.LayoutParams(-1, dp(76));
-  gpsLp.topMargin = dp(14);
-  root.addView(gpsButton.root, gpsLp);
+  dock.addView(gpsButton.root, new LinearLayout.LayoutParams(-1, dp(76)));
 
   TextView footer = text(getString(R.string.about_disclaimer), 10, MUTED, null);
   footer.setAlpha(.7f);
-  footer.setMaxLines(2);
+  footer.setMaxLines(3);
   LinearLayout.LayoutParams footLp = new LinearLayout.LayoutParams(-1, -2);
   footLp.topMargin = dp(10);
   root.addView(footer, footLp);
@@ -379,6 +410,12 @@ public final class MainActivity extends Activity {
    if (child != null) entrance.add(child);
   }
   playEntrance();
+  if (animationsEnabled()) {
+   dock.setAlpha(0f);
+   dock.setTranslationY(dp(16));
+   dock.animate().alpha(1f).translationY(0f).setStartDelay(220).setDuration(360)
+    .setInterpolator(easeOut()).start();
+  }
  }
 
  private View tipRow(String number, String textValue) {
@@ -389,7 +426,7 @@ public final class MainActivity extends Activity {
   n.setIncludeFontPadding(false);
   row.addView(n, new LinearLayout.LayoutParams(dp(20), -2));
   TextView body = text(textValue, 12, MUTED, null);
-  body.setMaxLines(2);
+  body.setMaxLines(3);
   LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
   lp.leftMargin = dp(8);
   row.addView(body, lp);
@@ -403,10 +440,13 @@ public final class MainActivity extends Activity {
   TextView v = text(value, 20, TEXT, medium());
   v.setGravity(Gravity.CENTER);
   v.setIncludeFontPadding(false);
+  v.setMaxLines(1);
+  v.setAutoSizeTextTypeUniformWithConfiguration(14, 20, 1, TypedValue.COMPLEX_UNIT_SP);
   cell.addView(v);
-  TextView l = text(upper(label), 9, MUTED, medium());
-  l.setLetterSpacing(0.16f);
+  TextView l = text(upper(label), 8.5f, MUTED, medium());
+  l.setLetterSpacing(0.12f);
   l.setGravity(Gravity.CENTER);
+  l.setMaxLines(2);
   LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
   lp.topMargin = dp(4);
   cell.addView(l, lp);
@@ -433,6 +473,125 @@ public final class MainActivity extends Activity {
   }
   if (hasLast()) connect(lastAddress(), lastName(), false);
   else showScan();
+ }
+
+ /**
+  * Centre readout: while riding it is time left + route progress; parked it is
+  * remaining range + charge. Values cross-slide instead of snapping.
+  */
+ private void rideHero(boolean fresh, NinebotClient.Telemetry telemetry, int battery, boolean live, MapsState.Sample sample) {
+  if (live != heroLive) {
+   heroLive = live;
+   routeBase = live && sample != null ? sample.remaining : -1;
+   if (animationsEnabled()) {
+    gaugeWrap.animate().cancel();
+    gaugeWrap.setScaleX(.985f);
+    gaugeWrap.setScaleY(.985f);
+    gaugeWrap.animate().scaleX(1f).scaleY(1f).setDuration(420)
+     .setInterpolator(new PathInterpolator(0.16f, 1f, 0.3f, 1f)).start();
+   }
+  }
+  heroSection.setText(live ? R.string.hero_label_left
+   : fresh && telemetry != null && telemetry.rangeKm() >= 0 ? R.string.hero_label_range
+   : fresh && battery >= 0 ? R.string.hero_label_battery : R.string.hero_section_range);
+  rangeRing.setLive(live);
+
+  if (live && sample != null) {
+   int minutes = sample.seconds > 0 ? Math.max(1, (sample.seconds + 59) / 60) : -1;
+   String value;
+   int unit;
+   if (minutes > 0) {
+    value = String.valueOf(minutes);
+    unit = R.string.unit_min;
+   } else if (sample.remaining > 0) {
+    value = kmNumber(sample.remaining / 1000.0);
+    unit = R.string.unit_km;
+   } else {
+    value = "·";
+    unit = R.string.unit_min;
+   }
+   setValue(heroValue, value);
+   heroUnit.setText(upper(getString(unit)));
+
+   String eta = clock(sample.seconds);
+   String left = sample.remaining > 0 ? formatKm(sample.remaining / 1000.0) : "";
+   if (!eta.isEmpty() && !left.isEmpty()) {
+    heroSub.setText(getString(R.string.hero_sub_arrival, eta, left));
+   } else if (!left.isEmpty()) {
+    heroSub.setText(getString(R.string.hero_sub_left, left));
+   } else {
+    heroSub.setText(getString(R.string.hero_sub_eta, eta.isEmpty() ? "·" : eta));
+   }
+   tint(heroSub, MUTED);
+
+   if (routeBase <= 0 || sample.remaining > routeBase) routeBase = sample.remaining;
+   float progress = routeBase <= 0 ? 0f : 1f - (float) sample.remaining / routeBase;
+   rangeRing.setFraction(Math.max(0f, Math.min(1f, progress)));
+   rangeRing.colors(ACCENT, BORDER);
+   heroMargin.setVisibility(View.GONE);
+   return;
+  }
+
+  double range = telemetry == null ? -1 : telemetry.rangeKm();
+  if (fresh && range >= 0) {
+   setValue(heroValue, kmNumber(range));
+   heroUnit.setText(upper(getString(R.string.unit_km)));
+   heroSub.setText(battery >= 0 ? getString(R.string.hero_sub_range, battery) : "");
+   tint(heroSub, battery >= 0 && battery <= 15 ? DANGER : MUTED);
+   rangeRing.setFraction(battery >= 0 ? battery / 100f : 0f);
+  } else if (fresh && battery >= 0) {
+   // Some models do not expose the range register; charge is the useful fallback.
+   setValue(heroValue, String.valueOf(battery));
+   heroUnit.setText(upper("%"));
+   heroSub.setText(R.string.hero_sub_no_range);
+   tint(heroSub, MUTED);
+   rangeRing.setFraction(battery / 100f);
+  } else {
+   setValue(heroValue, "·");
+   heroUnit.setText(upper(getString(R.string.unit_km)));
+   heroSub.setText(connectedNow() ? R.string.hero_sub_wait : R.string.hero_sub_pair);
+   tint(heroSub, MUTED);
+   rangeRing.setFraction(0f);
+  }
+  rangeRing.colors(ACCENT, BORDER);
+  if (fresh && battery >= 0 && battery <= 15) {
+   heroMargin.setText(R.string.hero_battery_low);
+   heroMargin.setVisibility(View.VISIBLE);
+  } else {
+   heroMargin.setVisibility(View.GONE);
+  }
+ }
+
+ private boolean connectedNow() {
+  return ConnectService.connected;
+ }
+
+ /** Arrival clock from seconds remaining, in the user's 12/24-hour preference. */
+ private String clock(int seconds) {
+  if (seconds <= 0) return "";
+  java.util.Calendar at = java.util.Calendar.getInstance();
+  at.add(java.util.Calendar.SECOND, seconds);
+  String pattern = android.text.format.DateFormat.is24HourFormat(this) ? "HH:mm" : "h:mm";
+  return new java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(at.getTime());
+ }
+
+ /** Small, interruptible cross-slide for numbers that change while riding. */
+ private void setValue(TextView view, String next) {
+  CharSequence current = view.getText();
+  if (current != null && current.toString().contentEquals(next)) return;
+  if (!animationsEnabled()) {
+   view.setText(next);
+   return;
+  }
+  view.animate().cancel();
+  final String value = next;
+  view.animate().alpha(0f).translationY(-dp(6)).setDuration(90)
+   .setInterpolator(easeOut()).withEndAction(() -> {
+    view.setText(value);
+    view.setTranslationY(dp(7));
+    view.animate().alpha(1f).translationY(0f).setDuration(230)
+     .setInterpolator(new PathInterpolator(0.23f, 1f, 0.32f, 1f)).start();
+   }).start();
  }
 
  private void setArrow(int icon, int color) {
@@ -512,21 +671,23 @@ public final class MainActivity extends Activity {
    gpsButton.style(PRIMARY);
   }
 
-  // Speed is the headline; range is labelled so the two numbers can't be confused.
   boolean fresh = telemetry != null && System.currentTimeMillis() - telemetry.ts < 15000;
   boolean speedKnown = fresh && telemetry.speedKmh() >= 0;
   tint(speedValue, speedKnown ? TEXT : MUTED);
-  speedGauge.setSpeed(speedKnown ? (float) telemetry.speedKmh() : 0f);
-  batteryValue.setText(fresh && battery >= 0 ? battery + "%" : "—");
+  setValue(speedValue, speedKnown ? String.valueOf(Math.round(telemetry.speedKmh())) : "·");
+  batteryValue.setText(fresh && battery >= 0 ? battery + "%" : "–");
   tint(batteryValue, fresh && battery >= 0 && battery <= 15 ? DANGER : TEXT);
-  rangeValue.setText(!fresh || telemetry.rangeKm() < 0 ? "—" : formatKm(telemetry.rangeKm()));
-  tripValue.setText(!fresh || telemetry.tripKm() < 0 ? "—" : formatKm(telemetry.tripKm()));
+  tempValue.setText(!fresh || telemetry.temp < -40 || telemetry.temp > 1500 ? "–" : formatTemp(telemetry.temp));
 
   // Hero preview of exactly what the TFT receives.
   MapsState.Sample sample = MapsState.current;
   boolean listener = MapsState.listenerReady;
   boolean manual = ConnectService.manualActive;
   boolean live = connected && listener && ConnectService.armed && sample != null && !manual;
+
+  // The centre is the answer to "how long / how far", not a speed repeat:
+  // live route ETA and progress, otherwise estimated range and charge.
+  rideHero(fresh, telemetry, battery, live, sample);
   int arrowColor = live ? ACCENT : MUTED;
   heroArrow.setVisibility(live ? View.VISIBLE : View.GONE);
   heroDistance.setVisibility(live ? View.VISIBLE : View.GONE);
@@ -537,10 +698,8 @@ public final class MainActivity extends Activity {
   previewState.setText(upper(live ? getString(R.string.preview_live)
    : connected ? getString(R.string.preview_idle) : getString(R.string.preview_off)));
   tint(previewState, live ? ACCENT : MUTED);
-  if (previewLit != live) {
-   previewLit = live;
-   previewCard.setBackground(shape(SURFACE, 18, live ? 0x66FF1B12 : BORDER));
-  }
+  int border = live ? 0x66FF1B12 : BORDER;
+  if (previewStroke != border) animatePreviewBorder(border);
 
   if (manual) {
    heroArrow.set(-1, ACCENT);
@@ -599,6 +758,20 @@ public final class MainActivity extends Activity {
   }
  }
 
+ private void animatePreviewBorder(int target) {
+  int from = previewStroke;
+  previewStroke = target;
+  if (previewAnim != null) previewAnim.cancel();
+  GradientDrawable bg = shape(SURFACE, 18, from);
+  previewCard.setBackground(bg);
+  if (!animationsEnabled()) { bg.setStroke(dp(1), target); return; }
+  previewAnim = ValueAnimator.ofObject(new ArgbEvaluator(), from, target);
+  previewAnim.setDuration(360);
+  previewAnim.setInterpolator(easeOut());
+  previewAnim.addUpdateListener(a -> bg.setStroke(dp(1), (int) a.getAnimatedValue()));
+  previewAnim.start();
+ }
+
  private void setStatusDot(int color, boolean pulse) {
   if (statusDot == null) return;
   if (statusDotColor != color) {
@@ -641,9 +814,9 @@ public final class MainActivity extends Activity {
   LinearLayout top = new LinearLayout(this);
   top.setGravity(Gravity.CENTER_VERTICAL);
   body.addView(top);
-  TextView speed = bigMetric(top, getString(R.string.telem_speed), "—", getString(R.string.unit_kmh));
-  TextView battery = bigMetric(top, getString(R.string.telem_battery), "—", "%");
-  TextView range = bigMetric(top, getString(R.string.telem_range), "—", getString(R.string.unit_km));
+  TextView speed = bigMetric(top, getString(R.string.telem_speed), "–", getString(R.string.unit_kmh));
+  TextView battery = bigMetric(top, getString(R.string.telem_battery), "–", "%");
+  TextView range = bigMetric(top, getString(R.string.telem_range), "–", getString(R.string.unit_km));
 
   addTo(body, divider(), 12);
 
@@ -660,13 +833,13 @@ public final class MainActivity extends Activity {
   Sheet dialog = new Sheet(this, getString(R.string.live_title), body, getString(R.string.close), look());
   Runnable update = () -> {
    NinebotClient.Telemetry t = ConnectService.telemetry;
-   speed.setText(t == null || t.speedKmh() < 0 ? "—" : String.valueOf(Math.round(t.speedKmh())));
-   battery.setText(t == null || t.batteryPercent() < 0 ? "—" : String.valueOf(t.batteryPercent()));
-   range.setText(t == null || t.rangeKm() < 0 ? "—" : formatKm(t.rangeKm()));
-   temp.setText(t == null || t.temp < -40 || t.temp > 1500 ? "—" : formatTemp(t.temp));
-   trip.setText(t == null || t.tripKm() < 0 ? "—" : formatKm(t.tripKm()));
+   speed.setText(t == null || t.speedKmh() < 0 ? "–" : String.valueOf(Math.round(t.speedKmh())));
+   battery.setText(t == null || t.batteryPercent() < 0 ? "–" : String.valueOf(t.batteryPercent()));
+   range.setText(t == null || t.rangeKm() < 0 ? "–" : kmNumber(t.rangeKm()));
+   temp.setText(t == null || t.temp < -40 || t.temp > 1500 ? "–" : formatTemp(t.temp));
+   trip.setText(t == null || t.tripKm() < 0 ? "–" : formatKm(t.tripKm()));
    model.setText(modelName());
-   updated.setText(t == null || t.ts <= 0 ? "—" : new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new java.util.Date(t.ts)));
+   updated.setText(t == null || t.ts <= 0 ? "–" : new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new java.util.Date(t.ts)));
   };
   final Runnable[] tick = new Runnable[1];
   tick[0] = () -> { if (dialog.isShowing()) { update.run(); handler.postDelayed(tick[0], 1000); } };
@@ -700,7 +873,7 @@ public final class MainActivity extends Activity {
   body.addView(row);
   TextView l = text(label, 13.5f, MUTED, null);
   row.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
-  TextView v = text("—", 14, TEXT, medium());
+  TextView v = text("–", 14, TEXT, medium());
   v.setGravity(Gravity.END);
   row.addView(v);
   return v;
@@ -871,7 +1044,7 @@ public final class MainActivity extends Activity {
   durRow.addView(durTexts, new LinearLayout.LayoutParams(0, -2, 1));
   durTexts.addView(text(getString(R.string.display_duration_title), 14, TEXT, medium()));
   TextView durLabel = text(getString(R.string.display_duration_sub, dur[0]), 11.5f, MUTED, null);
-  durLabel.setMaxLines(2);
+  durLabel.setMaxLines(3);
   addTo(durTexts, durLabel, 2);
 
   TextView value = text(dur[0] + " s", 14, TEXT, medium());
@@ -1726,6 +1899,27 @@ public final class MainActivity extends Activity {
   animator.start();
  }
 
+ /**
+  * Instant press-down feedback: the surface starts shrinking on touch-down,
+  * not after the click resolves, so the tap never feels dead.
+  */
+ private void press(View view) {
+  if (!animationsEnabled()) return;
+  view.setOnTouchListener((v, event) -> {
+   switch (event.getActionMasked()) {
+    case MotionEvent.ACTION_DOWN:
+     v.animate().cancel();
+     v.animate().scaleX(.99f).scaleY(.99f).setDuration(90).setInterpolator(easeOut()).start();
+     break;
+    case MotionEvent.ACTION_UP:
+    case MotionEvent.ACTION_CANCEL:
+     v.animate().scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(easeOut()).start();
+     break;
+   }
+   return false;
+  });
+ }
+
  private void haptic() {
   try { getWindow().getDecorView().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
   catch (Exception ignored) {}
@@ -1857,6 +2051,10 @@ public final class MainActivity extends Activity {
 
  private String formatDistance(int meters) {
   return meters < 1000 ? meters + " m" : String.format(Locale.getDefault(), "%.1f km", meters / 1000.0);
+ }
+
+ private String kmNumber(double km) {
+  return String.format(Locale.getDefault(), km < 10 ? "%.1f" : "%.0f", km);
  }
 
  private String formatKm(double km) {

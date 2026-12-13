@@ -210,4 +210,18 @@ Erlaube Bluetooth, Benachrichtigungszugriff und deaktiviere die Akku-Optimierung
     <string name="preview_live">Live</string>
     <string name="preview_idle">Inaktiv</string>
     <string name="preview_off">Offline</string>
+    <string name="hero_section_live">UNTERWEGS</string>
+    <string name="hero_section_range">REICHWEITE</string>
+    <string name="hero_label_left">RESTZEIT</string>
+    <string name="hero_label_range">GESCHÄTZTE REICHWEITE</string>
+    <string name="hero_label_battery">AKKUSTAND</string>
+    <string name="hero_sub_arrival">Ankunft %1$s • noch %2$s km</string>
+    <string name="hero_sub_left">noch %1$s km</string>
+    <string name="hero_sub_eta">Ankunft %1$s</string>
+    <string name="hero_sub_range">Akku %1$d%%</string>
+    <string name="hero_sub_no_range">Reichweite wird von diesem Roller nicht gemeldet</string>
+    <string name="hero_sub_wait">Warte auf Live-Daten des Rollers</string>
+    <string name="hero_sub_pair">Roller verbinden für Reichweite</string>
+    <string name="hero_battery_low">AKKU SCHWACH — BALD ZURÜCK</string>
+    <string name="unit_min">Min</string>
 </resources>

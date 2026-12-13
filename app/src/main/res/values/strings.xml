@@ -210,4 +210,18 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="preview_live">Live</string>
     <string name="preview_idle">Idle</string>
     <string name="preview_off">Offline</string>
+    <string name="hero_section_live">ON ROUTE</string>
+    <string name="hero_section_range">RANGE</string>
+    <string name="hero_label_left">TIME LEFT</string>
+    <string name="hero_label_range">ESTIMATED RANGE</string>
+    <string name="hero_label_battery">BATTERY LEVEL</string>
+    <string name="hero_sub_arrival">Arrival %1$s • %2$s km left</string>
+    <string name="hero_sub_left">%1$s km left</string>
+    <string name="hero_sub_eta">Arrival %1$s</string>
+    <string name="hero_sub_range">Battery %1$d%%</string>
+    <string name="hero_sub_no_range">Range not reported by this scooter</string>
+    <string name="hero_sub_wait">Waiting for live data from the scooter</string>
+    <string name="hero_sub_pair">Pair the scooter to see range</string>
+    <string name="hero_battery_low">LOW BATTERY — HEAD BACK SOON</string>
+    <string name="unit_min">min</string>
 </resources>

@@ -210,4 +210,18 @@ Consenti Bluetooth, accesso notifiche e disattiva l\'ottimizzazione batteria.</s
     <string name="preview_live">Live</string>
     <string name="preview_idle">In attesa</string>
     <string name="preview_off">Offline</string>
+    <string name="hero_section_live">IN VIAGGIO</string>
+    <string name="hero_section_range">AUTONOMIA</string>
+    <string name="hero_label_left">TEMPO RIMASTO</string>
+    <string name="hero_label_range">AUTONOMIA STIMATA</string>
+    <string name="hero_label_battery">LIVELLO BATTERIA</string>
+    <string name="hero_sub_arrival">Arrivo %1$s • %2$s km rimasti</string>
+    <string name="hero_sub_left">%1$s km rimasti</string>
+    <string name="hero_sub_eta">Arrivo %1$s</string>
+    <string name="hero_sub_range">Batteria %1$d%%</string>
+    <string name="hero_sub_no_range">Questo monopattino non riporta l\'autonomia</string>
+    <string name="hero_sub_wait">In attesa dei dati del monopattino</string>
+    <string name="hero_sub_pair">Abbina il monopattino per l\'autonomia</string>
+    <string name="hero_battery_low">BATTERIA SCARSA — TORNA PRESTO</string>
+    <string name="unit_min">min</string>
 </resources>

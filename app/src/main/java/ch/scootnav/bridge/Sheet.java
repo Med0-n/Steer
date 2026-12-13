@@ -19,7 +19,6 @@ import android.view.ViewOutlineProvider;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.animation.OvershootInterpolator;
 import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -205,6 +204,14 @@ final class Sheet extends Dialog {
  }
 
  @Override public void dismiss() {
+  dismissWithVelocity(0f);
+ }
+
+ /**
+  * Exit continues from the current position and keeps the finger's velocity,
+  * so throwing the sheet down reads as one continuous motion.
+  */
+ private void dismissWithVelocity(float velocity) {
   if (closing) return;
   if (!isShowing() || !ValueAnimatorCompat.enabled()) {
    super.dismiss();
@@ -212,14 +219,26 @@ final class Sheet extends Dialog {
   }
   closing = true;
   panel.animate().cancel();
-  panel.animate().translationY(panel.getHeight() + dp(32))
-   .setDuration(230)
-   .setInterpolator(new PathInterpolator(0.4f, 0f, 1f, 1f))
-   .withEndAction(() -> {
+  scrim.animate().cancel();
+  float from = panel.getTranslationY();
+  float to = panel.getHeight() + dp(40);
+  float speed = Math.max(900f, Math.abs(velocity));
+  long duration = Math.max(150L, Math.min(300L, (long) ((to - from) / speed * 1000f)));
+  android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofFloat(from, to);
+  anim.setDuration(duration);
+  anim.setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f));
+  anim.addUpdateListener(a -> {
+   float y = (float) a.getAnimatedValue();
+   panel.setTranslationY(y);
+   scrim.setAlpha(Math.max(0f, 1f - y / to) * 0.72f);
+  });
+  anim.addListener(new android.animation.AnimatorListenerAdapter() {
+   @Override public void onAnimationEnd(android.animation.Animator a) {
     closing = false;
     Sheet.super.dismiss();
-   }).start();
-  scrim.animate().alpha(0f).setDuration(190).start();
+   }
+  });
+  anim.start();
  }
 
  @Override public void cancel() {
@@ -266,15 +285,16 @@ final class Sheet extends Dialog {
       }
       if (!dragging) return true;
       dragging = false;
-      if (dyUp > panel.getHeight() * 0.28f || velocity > 1100f) {
+      if (dyUp > panel.getHeight() * 0.28f || velocity > 900f) {
        panel.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
-       dismiss();
+       dismissWithVelocity(velocity);
       } else {
+       // Returning home is not a momentum gesture: settle without overshoot.
        panel.animate().translationY(0f)
-        .setDuration(300)
-        .setInterpolator(new OvershootInterpolator(0.5f))
+        .setDuration(320)
+        .setInterpolator(new PathInterpolator(0.16f, 1f, 0.3f, 1f))
         .start();
-       scrim.animate().alpha(0.72f).setDuration(220).start();
+       scrim.animate().alpha(0.72f).setDuration(240).start();
       }
       return true;
      default:

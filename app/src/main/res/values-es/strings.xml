@@ -210,4 +210,18 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="preview_live">En vivo</string>
     <string name="preview_idle">En espera</string>
     <string name="preview_off">Sin conexión</string>
+    <string name="hero_section_live">EN RUTA</string>
+    <string name="hero_section_range">AUTONOMÍA</string>
+    <string name="hero_label_left">TIEMPO RESTANTE</string>
+    <string name="hero_label_range">AUTONOMÍA ESTIMADA</string>
+    <string name="hero_label_battery">NIVEL DE BATERÍA</string>
+    <string name="hero_sub_arrival">Llegada %1$s • quedan %2$s km</string>
+    <string name="hero_sub_left">quedan %1$s km</string>
+    <string name="hero_sub_eta">Llegada %1$s</string>
+    <string name="hero_sub_range">Batería %1$d%%</string>
+    <string name="hero_sub_no_range">Este patinete no informa la autonomía</string>
+    <string name="hero_sub_wait">Esperando datos del patinete</string>
+    <string name="hero_sub_pair">Empareja el patinete para la autonomía</string>
+    <string name="hero_battery_low">BATERÍA BAJA — VUELVE PRONTO</string>
+    <string name="unit_min">min</string>
 </resources>
