@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.Steer" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">@font/inter_regular</item>
-        <item name="android:colorAccent">#FF2D20</item>
+        <item name="android:colorAccent">#FF1B12</item>
         <item name="android:windowBackground">#0C0D0F</item>
         <item name="android:statusBarColor">#0C0D0F</item>
         <item name="android:navigationBarColor">#0C0D0F</item>
@@ -13,7 +13,7 @@
 
     <style name="Theme.Steer.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:fontFamily">@font/inter_regular</item>
-        <item name="android:colorAccent">#FF2D20</item>
+        <item name="android:colorAccent">#FF1B12</item>
         <item name="android:windowBackground">@drawable/dialog_background</item>
         <item name="android:windowMinWidthMajor">88%</item>
         <item name="android:windowMinWidthMinor">88%</item>

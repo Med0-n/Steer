@@ -205,4 +205,9 @@ Allow Bluetooth, notification access and disable battery optimization for reliab
     <string name="display_filter_sub">Tap to change. For selected-app mode, toggle apps below.</string>
     <string name="display_filter_none">No apps seen yet. Receive a notification first.</string>
     <string name="display_filter_load_apps">Show phone apps</string>
+    <string name="settings_group_scooter_sub">Pairing, permissions, key</string>
+    <string name="settings_group_display_sub">Notifications, music, duration</string>
+    <string name="settings_group_language_sub">App language</string>
+    <string name="settings_group_advanced_sub">Logs, diagnostics, manual test</string>
+    <string name="settings_group_about_sub">Guide, privacy, reset</string>
 </resources>

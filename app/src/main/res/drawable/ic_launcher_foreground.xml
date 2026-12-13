@@ -7,12 +7,12 @@
     <!-- Steer mark: a bold right turn, drawn inside the 66dp safe zone. -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FF2D20"
+        android:strokeColor="#FF1B12"
         android:strokeWidth="10"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M35,79 L35,58 C35,45 44,37 57,37 L66,37" />
     <path
-        android:fillColor="#FF2D20"
+        android:fillColor="#FF1B12"
         android:pathData="M62,25 L82,37 L62,49 Z" />
 </vector>

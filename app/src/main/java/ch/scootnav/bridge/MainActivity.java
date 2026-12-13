@@ -65,8 +65,11 @@ public final class MainActivity extends Activity {
   public void run() { render(); handler.postDelayed(this, 1000); }
  };
 
- private TextView pill, settingsButton, speedValue, rangeValue, heroEyebrow, heroDistance, heroRoad, heroMeta, heroProvider;
+ private TextView pill, settingsButton, speedValue, batteryValue, rangeValue, tripValue,
+  heroEyebrow, heroDistance, heroRoad, heroMeta, heroProvider;
  private TurnIcon heroArrow;
+ private SpeedGauge speedGauge;
+ private LinearLayout quickTips;
  private Btn gpsButton;
 
  private BluetoothLeScanner scanner;
@@ -139,7 +142,7 @@ public final class MainActivity extends Activity {
   int pad = dp(22);
   root.setOnApplyWindowInsetsListener((view, insets) -> {
    view.setPadding(pad + insets.getSystemWindowInsetLeft(), dp(12) + insets.getSystemWindowInsetTop(),
-    pad + insets.getSystemWindowInsetRight(), dp(18) + insets.getSystemWindowInsetBottom());
+    pad + insets.getSystemWindowInsetRight(), dp(16) + insets.getSystemWindowInsetBottom());
    return insets.consumeSystemWindowInsets();
   });
   setContentView(root);
@@ -171,14 +174,6 @@ public final class MainActivity extends Activity {
   pillLp.topMargin = dp(3);
   root.addView(pill, pillLp);
 
-  // Live telemetry: the one thing you glance at while riding.
-  LinearLayout speedBlock = vertical();
-  speedBlock.setClickable(true);
-  speedBlock.setOnClickListener(v -> showLive());
-  LinearLayout.LayoutParams speedLp = new LinearLayout.LayoutParams(-1, -2);
-  speedLp.topMargin = dp(34);
-  root.addView(speedBlock, speedLp);
-
   LinearLayout labelRow = new LinearLayout(this);
   labelRow.setGravity(Gravity.CENTER_VERTICAL);
   View rule = new View(this);
@@ -189,81 +184,107 @@ public final class MainActivity extends Activity {
   LinearLayout.LayoutParams slLabelLp = new LinearLayout.LayoutParams(-2, -2);
   slLabelLp.leftMargin = dp(8);
   labelRow.addView(speedLabel, slLabelLp);
-  speedBlock.addView(labelRow);
+  LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(-1, -2);
+  labelLp.topMargin = dp(14);
+  root.addView(labelRow, labelLp);
 
-  LinearLayout numberRow = new LinearLayout(this);
-  numberRow.setGravity(Gravity.BOTTOM);
-  LinearLayout.LayoutParams numLp = new LinearLayout.LayoutParams(-1, -2);
-  numLp.topMargin = dp(8);
-  speedBlock.addView(numberRow, numLp);
+  // Gauge + speed
+  FrameLayout gaugeWrap = new FrameLayout(this);
+  LinearLayout.LayoutParams gaugeLp = new LinearLayout.LayoutParams(-1, dp(236));
+  gaugeLp.topMargin = dp(2);
+  root.addView(gaugeWrap, gaugeLp);
 
-  speedValue = text("—", 82, TEXT, display());
+  speedGauge = new SpeedGauge(this);
+  speedGauge.colors(ACCENT, BORDER, BORDER_STRONG);
+  gaugeWrap.addView(speedGauge, new FrameLayout.LayoutParams(-1, -1));
+
+  LinearLayout gaugeCenter = vertical();
+  gaugeCenter.setGravity(Gravity.CENTER);
+  gaugeWrap.addView(gaugeCenter, new FrameLayout.LayoutParams(-1, -1));
+
+  speedValue = text("0", 64, TEXT, display());
   speedValue.setIncludeFontPadding(false);
+  speedValue.setGravity(Gravity.CENTER);
   speedValue.setLetterSpacing(-0.01f);
-  numberRow.addView(speedValue);
+  gaugeCenter.addView(speedValue);
 
-  TextView unit = text(getString(R.string.unit_kmh), 15, MUTED, medium());
+  TextView unit = text(upper(getString(R.string.unit_kmh)), 11, MUTED, medium());
+  unit.setLetterSpacing(0.22f);
+  unit.setGravity(Gravity.CENTER);
   LinearLayout.LayoutParams unitLp = new LinearLayout.LayoutParams(-2, -2);
-  unitLp.leftMargin = dp(10);
-  unitLp.bottomMargin = dp(12);
-  numberRow.addView(unit, unitLp);
+  unitLp.topMargin = dp(2);
+  gaugeCenter.addView(unit, unitLp);
 
-  LinearLayout rangeRow = new LinearLayout(this);
-  rangeRow.setGravity(Gravity.CENTER_VERTICAL);
-  rangeRow.setPadding(0, dp(4), 0, 0);
-  speedBlock.addView(rangeRow);
-  TextView rangeLabel = text(upper(getString(R.string.telem_range)), 10.5f, MUTED, medium());
-  rangeLabel.setLetterSpacing(0.2f);
-  rangeRow.addView(rangeLabel);
-  rangeValue = text("—", 15, TEXT, medium());
-  LinearLayout.LayoutParams rvLp = new LinearLayout.LayoutParams(-2, -2);
-  rvLp.leftMargin = dp(10);
-  rangeRow.addView(rangeValue, rvLp);
+  // Ride stats, flat columns separated by hairlines.
+  LinearLayout stats = new LinearLayout(this);
+  stats.setGravity(Gravity.CENTER_VERTICAL);
+  LinearLayout.LayoutParams statsLp = new LinearLayout.LayoutParams(-1, -2);
+  statsLp.topMargin = dp(8);
+  root.addView(stats, statsLp);
+
+  batteryValue = statCell(stats, getString(R.string.telem_battery), "—");
+  statsDivider(stats);
+  rangeValue = statCell(stats, getString(R.string.telem_range), "—");
+  statsDivider(stats);
+  tripValue = statCell(stats, getString(R.string.telem_total), "—");
 
   gpsButton = new Btn(PRIMARY);
   gpsButton.root.setOnClickListener(v -> onGpsClick());
-  LinearLayout.LayoutParams gpsLp = new LinearLayout.LayoutParams(-1, dp(78));
-  gpsLp.topMargin = dp(30);
+  LinearLayout.LayoutParams gpsLp = new LinearLayout.LayoutParams(-1, dp(76));
+  gpsLp.topMargin = dp(22);
   root.addView(gpsButton.root, gpsLp);
 
   View divider = new View(this);
   divider.setBackgroundColor(BORDER);
-  root.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
+  LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(-1, dp(1));
+  divLp.topMargin = dp(24);
+  root.addView(divider, divLp);
 
   heroEyebrow = text(upper(getString(R.string.hero_eyebrow)), 10, MUTED, medium());
   heroEyebrow.setLetterSpacing(0.2f);
-  addTo(root, heroEyebrow, 18);
+  addTo(root, heroEyebrow, 16);
 
   LinearLayout navRow = new LinearLayout(this);
   navRow.setGravity(Gravity.CENTER_VERTICAL);
   LinearLayout.LayoutParams navRowLp = new LinearLayout.LayoutParams(-1, -2);
-  navRowLp.topMargin = dp(12);
+  navRowLp.topMargin = dp(10);
   root.addView(navRow, navRowLp);
 
   heroArrow = new TurnIcon(this);
-  navRow.addView(heroArrow, new LinearLayout.LayoutParams(dp(54), dp(54)));
+  navRow.addView(heroArrow, new LinearLayout.LayoutParams(dp(50), dp(50)));
 
   LinearLayout navText = vertical();
   LinearLayout.LayoutParams navTextLp = new LinearLayout.LayoutParams(0, -2, 1);
   navTextLp.leftMargin = dp(16);
   navRow.addView(navText, navTextLp);
 
-  heroDistance = text("", 26, TEXT, display());
+  heroDistance = text("", 24, TEXT, display());
   heroDistance.setIncludeFontPadding(false);
   navText.addView(heroDistance);
 
   heroRoad = text("", 14.5f, TEXT, medium());
   heroRoad.setMaxLines(2);
-  addTo(navText, heroRoad, 4);
+  addTo(navText, heroRoad, 3);
 
-  heroMeta = text("", 12, MUTED, null);
+  heroMeta = text("", 11.5f, MUTED, null);
   heroMeta.setMaxLines(2);
-  addTo(navText, heroMeta, 4);
+  addTo(navText, heroMeta, 3);
 
   heroProvider = text("", 10.5f, MUTED, medium());
   heroProvider.setLetterSpacing(0.06f);
   heroProvider.setMaxLines(1);
-  addTo(root, heroProvider, 12);
+  addTo(root, heroProvider, 10);
+
+  quickTips = vertical();
+  LinearLayout.LayoutParams qtLp = new LinearLayout.LayoutParams(-1, -2);
+  qtLp.topMargin = dp(16);
+  root.addView(quickTips, qtLp);
+  TextView tipsTitle = text(upper(getString(R.string.intro_how_title)), 9, MUTED, medium());
+  tipsTitle.setLetterSpacing(0.18f);
+  quickTips.addView(tipsTitle);
+  quickTips.addView(tipRow("1", getString(R.string.intro_how_1)));
+  quickTips.addView(tipRow("2", getString(R.string.intro_how_2)));
+  quickTips.addView(tipRow("3", getString(R.string.intro_how_3)));
 
   View middle = new View(this);
   root.addView(middle, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -272,8 +293,47 @@ public final class MainActivity extends Activity {
   footer.setAlpha(.7f);
   footer.setMaxLines(2);
   LinearLayout.LayoutParams footLp = new LinearLayout.LayoutParams(-1, -2);
-  footLp.topMargin = dp(14);
+  footLp.topMargin = dp(12);
   root.addView(footer, footLp);
+ }
+
+ private View tipRow(String number, String textValue) {
+  LinearLayout row = new LinearLayout(this);
+  row.setGravity(Gravity.TOP);
+  row.setPadding(0, dp(7), 0, 0);
+  TextView n = text(number, 12, ACCENT, display());
+  n.setIncludeFontPadding(false);
+  row.addView(n, new LinearLayout.LayoutParams(dp(20), -2));
+  TextView body = text(textValue, 12, MUTED, null);
+  body.setMaxLines(2);
+  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+  lp.leftMargin = dp(8);
+  row.addView(body, lp);
+  return row;
+ }
+
+ private TextView statCell(LinearLayout row, String label, String value) {
+  LinearLayout cell = vertical();
+  cell.setGravity(Gravity.CENTER);
+  row.addView(cell, new LinearLayout.LayoutParams(0, -2, 1));
+  TextView v = text(value, 20, TEXT, medium());
+  v.setGravity(Gravity.CENTER);
+  v.setIncludeFontPadding(false);
+  cell.addView(v);
+  TextView l = text(upper(label), 9, MUTED, medium());
+  l.setLetterSpacing(0.16f);
+  l.setGravity(Gravity.CENTER);
+  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+  lp.topMargin = dp(4);
+  cell.addView(l, lp);
+  return v;
+ }
+
+ private void statsDivider(LinearLayout row) {
+  View line = new View(this);
+  line.setBackgroundColor(BORDER);
+  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(1), dp(28));
+  row.addView(line, lp);
  }
 
  private void onGpsClick() {
@@ -348,7 +408,10 @@ public final class MainActivity extends Activity {
   boolean speedKnown = fresh && telemetry.speedKmh() >= 0;
   speedValue.setText(speedKnown ? String.valueOf(Math.max(0, Math.round(telemetry.speedKmh()))) : "0");
   speedValue.setTextColor(speedKnown ? TEXT : MUTED);
+  speedGauge.setSpeed(speedKnown ? (float) telemetry.speedKmh() : 0f);
+  batteryValue.setText(fresh && battery >= 0 ? battery + "%" : "—");
   rangeValue.setText(!fresh || telemetry.rangeKm() < 0 ? "—" : formatKm(telemetry.rangeKm()));
+  tripValue.setText(!fresh || telemetry.tripKm() < 0 ? "—" : formatKm(telemetry.tripKm()));
 
   // Hero preview of exactly what the TFT receives.
   MapsState.Sample sample = MapsState.current;
@@ -358,6 +421,7 @@ public final class MainActivity extends Activity {
   int arrowColor = live ? ACCENT : MUTED;
   heroArrow.setVisibility(live ? View.VISIBLE : View.GONE);
   heroDistance.setVisibility(live ? View.VISIBLE : View.GONE);
+  quickTips.setVisibility(!live && !hasLast() ? View.VISIBLE : View.GONE);
 
   heroEyebrow.setText(R.string.hero_eyebrow);
   heroEyebrow.setTextColor(live ? ACCENT : MUTED);
@@ -511,28 +575,57 @@ public final class MainActivity extends Activity {
   LinearLayout body = vertical();
   body.setPadding(dp(20), dp(8), dp(20), dp(4));
 
-  section(body, getString(R.string.lang_title));
-  LinearLayout languages = new LinearLayout(this);
-  languages.setOrientation(LinearLayout.VERTICAL);
-  body.addView(languages);
-  String current = getSharedPreferences("g3", MODE_PRIVATE).getString("lang", "en");
+  String currentLang = getSharedPreferences("g3", MODE_PRIVATE).getString("lang", "en");
+  String langLabel = getString(R.string.lang_system);
   for (int i = 0; i < LANG_CODES.length; i++) {
-   final String code = LANG_CODES[i];
-   String label = code.equals("system") ? getString(R.string.lang_system) : LANG_NAMES[i];
-   boolean selected = code.equals(current);
-   LinearLayout row = new LinearLayout(this);
-   row.setGravity(Gravity.CENTER_VERTICAL);
-   row.setPadding(dp(2), dp(12), dp(2), dp(12));
-   row.setClickable(true);
-   row.setOnClickListener(v -> setLanguage(code));
-   TextView name = text(label, 15, selected ? ACCENT : TEXT, selected ? medium() : null);
-   row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-   if (selected) row.addView(text("✓", 14, ACCENT, medium()));
-   languages.addView(row, new LinearLayout.LayoutParams(-1, -2));
-   View line = new View(this);
-   line.setBackgroundColor(BORDER);
-   languages.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
+   if (LANG_CODES[i].equals(currentLang) && i > 0) langLabel = LANG_NAMES[i];
+   if (LANG_CODES[i].equals(currentLang) && i == 0) langLabel = getString(R.string.lang_system);
   }
+
+  settingsRow(body, getString(R.string.settings_vehicle), getString(R.string.settings_group_scooter_sub), this::showSettingsScooter);
+  settingsRow(body, getString(R.string.display_title), getString(R.string.settings_group_display_sub), this::showSettingsDisplay);
+  settingsRow(body, getString(R.string.lang_title), langLabel, this::showSettingsLanguage);
+  settingsRow(body, getString(R.string.adv_title), getString(R.string.settings_group_advanced_sub), this::showSettingsAdvanced);
+  settingsRow(body, getString(R.string.about_title), getString(R.string.settings_group_about_sub), this::showSettingsAbout);
+
+  new AlertDialog.Builder(this)
+   .setCustomTitle(dialogTitle(getString(R.string.settings)))
+   .setView(wrapScroll(body))
+   .setNegativeButton(R.string.close, null)
+   .show();
+ }
+
+ private void settingsRow(LinearLayout parent, String title, String sub, Runnable action) {
+  LinearLayout row = new LinearLayout(this);
+  row.setGravity(Gravity.CENTER_VERTICAL);
+  row.setPadding(0, dp(16), 0, dp(16));
+  row.setClickable(true);
+  row.setFocusable(true);
+  row.setOnClickListener(v -> action.run());
+  LinearLayout texts = vertical();
+  row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+  texts.addView(text(title, 16, TEXT, medium()));
+  addTo(texts, text(sub, 11.5f, MUTED, null), 3);
+  TextView chevron = text("›", 22, MUTED, null);
+  chevron.setPadding(dp(10), 0, dp(2), 0);
+  row.addView(chevron);
+  parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
+  View line = new View(this);
+  line.setBackgroundColor(BORDER);
+  parent.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
+ }
+
+ private void sheet(int titleRes, LinearLayout body) {
+  body.setPadding(dp(20), dp(8), dp(20), dp(4));
+  new AlertDialog.Builder(this)
+   .setCustomTitle(dialogTitle(getString(titleRes)))
+   .setView(wrapScroll(body))
+   .setNegativeButton(R.string.close, null)
+   .show();
+ }
+
+ private void showSettingsScooter() {
+  LinearLayout body = vertical();
 
   section(body, getString(R.string.setup_title));
   LinearLayout permissions = vertical();
@@ -577,6 +670,13 @@ public final class MainActivity extends Activity {
   addCell(keyButtons, button(getString(R.string.pair_key_copy), TONAL, this::exportKey));
   addCell(keyButtons, button(getString(R.string.pair_key_import), TONAL, this::importKey));
   addTo(body, text(getString(R.string.key_back_segway), 12, MUTED, null), 10);
+  addTo(body, button(getString(R.string.action_guide), TONAL, () -> showGuide(false)), 14);
+
+  sheet(R.string.settings_vehicle, body);
+ }
+
+ private void showSettingsDisplay() {
+  LinearLayout body = vertical();
 
   section(body, getString(R.string.display_title));
   addTo(body, text(getString(R.string.display_note), 12, MUTED, null), 0);
@@ -639,77 +739,88 @@ public final class MainActivity extends Activity {
   durRow.addView(spacer, new LinearLayout.LayoutParams(dp(8), 1));
   durRow.addView(plus);
 
-  section(body, getString(R.string.adv_title));
-  LinearLayout advancedBody = vertical();
-  body.addView(advancedBody);
-  advancedBody.setVisibility(View.GONE);
-  final TextView[] advRef = new TextView[1];
-  TextView advToggle = button(getString(R.string.adv_show), TONAL, () -> {
-   boolean open = advancedBody.getVisibility() != View.VISIBLE;
-   advancedBody.setVisibility(open ? View.VISIBLE : View.GONE);
-   advRef[0].setText(open ? R.string.adv_hide : R.string.adv_show);
-  });
-  advRef[0] = advToggle;
-  addTo(body, advToggle, 0);
-  LinearLayout advRows = new LinearLayout(this);
-  advRows.setOrientation(LinearLayout.VERTICAL);
-  advancedBody.addView(advRows);
-  addTo(advRows, button(getString(R.string.adv_log), TONAL, () -> {
+  sheet(R.string.display_title, body);
+ }
+
+ private void showSettingsLanguage() {
+  LinearLayout body = vertical();
+  LinearLayout languages = new LinearLayout(this);
+  languages.setOrientation(LinearLayout.VERTICAL);
+  body.addView(languages);
+  String current = getSharedPreferences("g3", MODE_PRIVATE).getString("lang", "en");
+  for (int i = 0; i < LANG_CODES.length; i++) {
+   final String code = LANG_CODES[i];
+   String label = code.equals("system") ? getString(R.string.lang_system) : LANG_NAMES[i];
+   boolean selected = code.equals(current);
+   LinearLayout row = new LinearLayout(this);
+   row.setGravity(Gravity.CENTER_VERTICAL);
+   row.setPadding(dp(2), dp(14), dp(2), dp(14));
+   row.setClickable(true);
+   row.setOnClickListener(v -> setLanguage(code));
+   TextView name = text(label, 16, selected ? ACCENT : TEXT, selected ? medium() : null);
+   row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+   if (selected) row.addView(text("✓", 15, ACCENT, medium()));
+   languages.addView(row, new LinearLayout.LayoutParams(-1, -2));
+   View line = new View(this);
+   line.setBackgroundColor(BORDER);
+   languages.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
+  }
+  sheet(R.string.lang_title, body);
+ }
+
+ private void showSettingsAdvanced() {
+  LinearLayout body = vertical();
+  addTo(body, button(getString(R.string.adv_log), TONAL, () -> {
    clip("Steer log", ConnectService.logs());
    toast(getString(R.string.adv_log_copied));
   }), 8);
-  addTo(advRows, button(getString(R.string.adv_diag), TONAL, () -> {
+  addTo(body, button(getString(R.string.adv_diag), TONAL, () -> {
    clip("Steer Maps diagnostic", MapsState.diagnostic);
    toast(getString(R.string.adv_diag_copied));
   }), 8);
-  addTo(advRows, button(getString(R.string.adv_dump), TONAL, () -> {
+  addTo(body, button(getString(R.string.adv_dump), TONAL, () -> {
    clip("Steer raw Maps notification", MapsState.diagnostic);
    toast(getString(R.string.adv_dump_copied));
   }), 8);
-  addTo(advRows, button(getString(R.string.adv_test), TONAL, () -> {
+  addTo(body, button(getString(R.string.adv_test), TONAL, () -> {
    ConnectService service = ConnectService.instance;
    if (service == null || !ConnectService.connected) notice(getString(R.string.connect_first));
    else { service.displayTest(); toast(getString(R.string.send_test)); }
   }), 8);
-  addTo(advRows, button(getString(R.string.adv_test_notif), TONAL, () -> {
+  addTo(body, button(getString(R.string.adv_test_notif), TONAL, () -> {
    ConnectService service = ConnectService.instance;
    if (service == null || !ConnectService.connected) notice(getString(R.string.connect_first));
    else { service.testNotifOverlay(); toast(getString(R.string.send_test)); }
   }), 8);
-  addTo(advRows, button(getString(R.string.adv_test_music), TONAL, () -> {
+  addTo(body, button(getString(R.string.adv_test_music), TONAL, () -> {
    ConnectService service = ConnectService.instance;
    if (service == null || !ConnectService.connected) notice(getString(R.string.connect_first));
    else { service.testMusicOverlay(); toast(getString(R.string.send_test)); }
   }), 8);
-  addTo(advRows, button(getString(R.string.adv_manual), TONAL, this::manualDialog), 8);
+  addTo(body, button(getString(R.string.adv_manual), TONAL, this::manualDialog), 8);
+  sheet(R.string.adv_title, body);
+ }
 
-  section(body, getString(R.string.about_title));
-  addTo(body, text(getString(R.string.about_version), 13, TEXT, medium()), 0);
-  addTo(body, text(getString(R.string.about_disclaimer), 12.5f, TEXT, null), 6);
-  addTo(body, text(getString(R.string.about_body), 12, MUTED, null), 8);
-  addTo(body, text(getString(R.string.about_legal), 11.5f, MUTED, null), 8);
-  addTo(body, text(getString(R.string.about_limits), 11.5f, MUTED, null), 8);
+ private void showSettingsAbout() {
+  LinearLayout body = vertical();
+  addTo(body, text(getString(R.string.about_version), 14, TEXT, medium()), 4);
+  addTo(body, text(getString(R.string.about_disclaimer), 12.5f, TEXT, null), 8);
+  addTo(body, text(getString(R.string.about_body), 12, MUTED, null), 10);
+  addTo(body, text(getString(R.string.about_legal), 11.5f, MUTED, null), 10);
+  addTo(body, text(getString(R.string.about_limits), 11.5f, MUTED, null), 10);
 
-  LinearLayout aboutBtns = new LinearLayout(this);
-  aboutBtns.setPadding(0, dp(10), 0, 0);
-  body.addView(aboutBtns);
-  addCell(aboutBtns, button(getString(R.string.action_guide), TONAL, () -> showGuide(false)));
-  addCell(aboutBtns, button(getString(R.string.action_open_maps), TONAL, this::openMaps));
-  LinearLayout aboutBtns1b = new LinearLayout(this);
-  aboutBtns1b.setPadding(0, dp(8), 0, 0);
-  body.addView(aboutBtns1b);
-  addCell(aboutBtns1b, button(getString(R.string.action_privacy), TONAL, this::showPrivacy));
-  LinearLayout aboutBtns2 = new LinearLayout(this);
-  aboutBtns2.setPadding(0, dp(8), 0, 0);
-  body.addView(aboutBtns2);
-  addCell(aboutBtns2, button(getString(R.string.action_reset), OUTLINE_DANGER, this::confirmReset));
+  LinearLayout row1 = new LinearLayout(this);
+  row1.setPadding(0, dp(16), 0, 0);
+  body.addView(row1);
+  addCell(row1, button(getString(R.string.action_guide), TONAL, () -> showGuide(false)));
+  addCell(row1, button(getString(R.string.action_open_maps), TONAL, this::openMaps));
+  LinearLayout row2 = new LinearLayout(this);
+  row2.setPadding(0, dp(8), 0, 0);
+  body.addView(row2);
+  addCell(row2, button(getString(R.string.action_privacy), TONAL, this::showPrivacy));
+  addTo(body, button(getString(R.string.action_reset), OUTLINE_DANGER, this::confirmReset), 10);
 
-  AlertDialog dialog = new AlertDialog.Builder(this)
-   .setCustomTitle(dialogTitle(getString(R.string.settings)))
-   .setView(wrapScroll(body))
-   .setNegativeButton(R.string.close, null)
-   .create();
-  dialog.show();
+  sheet(R.string.about_title, body);
  }
 
  private void section(LinearLayout parent, String label) {
@@ -1372,7 +1483,7 @@ public final class MainActivity extends Activity {
   void style(int style) {
    int fill, fg, subColor, line = 0;
    switch (style) {
-    case OUTLINE_DANGER: fill = 0x00000000; fg = DANGER; subColor = MUTED; line = 0x66FF2D20; break;
+    case OUTLINE_DANGER: fill = 0x00000000; fg = DANGER; subColor = MUTED; line = 0x66FF1B12; break;
     case TONAL: fill = SURFACE; fg = TEXT; subColor = MUTED; break;
     default: fill = ACCENT; fg = 0xFFFFFFFF; subColor = 0xFFFFDAD6; break;
    }
@@ -1387,7 +1498,7 @@ public final class MainActivity extends Activity {
   BG = 0xFF0B0C0D; SURFACE = 0xFF141619; SURFACE2 = 0xFF1B1E21;
   BORDER = 0xFF262A2E; BORDER_STRONG = 0xFF3A4046;
   TEXT = 0xFFF7F8F9; MUTED = 0xFF8A9197;
-  ACCENT = 0xFFFF2D20; ACCENT_SOFT = 0xFF2A1512; ON_ACCENT = 0xFFFFFFFF;
+  ACCENT = 0xFFFF1B12; ACCENT_SOFT = 0xFF2A1210; ON_ACCENT = 0xFFFFFFFF;
   DANGER = 0xFFFF453A; DANGER_SOFT = 0xFF2A1210;
   SUCCESS = 0xFF4CD07D; SUCCESS_SOFT = 0xFF10251A;
   WARN = 0xFFFFB020; WARN_SOFT = 0xFF2A2110;

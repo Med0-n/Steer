@@ -205,4 +205,9 @@ Autorise le Bluetooth, l\'accès aux notifications et désactive l\'optimisation
     <string name="display_filter_sub">Appuie pour changer. En mode apps sélectionnées, coche les apps ci-dessous.</string>
     <string name="display_filter_none">Aucune app vue pour l’instant. Reçois d’abord une notification.</string>
     <string name="display_filter_load_apps">Afficher les apps du tel</string>
+    <string name="settings_group_scooter_sub">Appairage, permissions, clé</string>
+    <string name="settings_group_display_sub">Notifications, musique, durée</string>
+    <string name="settings_group_language_sub">Langue de l\'app</string>
+    <string name="settings_group_advanced_sub">Logs, diagnostics, test manuel</string>
+    <string name="settings_group_about_sub">Guide, confidentialité, réinitialisation</string>
 </resources>

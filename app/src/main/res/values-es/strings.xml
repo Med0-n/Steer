@@ -205,4 +205,9 @@ Permite Bluetooth, acceso a notificaciones y desactiva la optimización de bater
     <string name="display_filter_sub">Toca para cambiar. En modo apps seleccionadas, marca abajo.</string>
     <string name="display_filter_none">Aún no se han visto apps. Recibe una notificación primero.</string>
     <string name="display_filter_load_apps">Mostrar apps del teléfono</string>
+    <string name="settings_group_scooter_sub">Emparejamiento, permisos, clave</string>
+    <string name="settings_group_display_sub">Notificaciones, música, duración</string>
+    <string name="settings_group_language_sub">Idioma de la app</string>
+    <string name="settings_group_advanced_sub">Registros, diagnóstico, prueba manual</string>
+    <string name="settings_group_about_sub">Guía, privacidad, restablecer</string>
 </resources>
